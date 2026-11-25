@@ -20,14 +20,14 @@ A module may import its own layer or a lower one, never sideways or upwards.
 [test/conventions.test.js](test/conventions.test.js) parses every import and fails on a
 violation.
 
-| Layer | Folder          | Job                                                                                | May import       |
-| ----- | --------------- | ---------------------------------------------------------------------------------- | ---------------- |
-| 0     | `src/core`      | Config, safe errors, logging, cache                                                | core             |
-| 1     | `src/air`       | Live air data and exposure maths                                                   | core, air        |
-| 2     | `src/plan`      | Schemas, impact engine, prompt, planner, plan checks, input screen, rules fallback | core, air, plan  |
-| 3     | `src/http`      | Routes, security headers, validation, assets, rate limits                          | core, plan, http |
-| 4     | `src/server.js` | Composition root: the only place adapters are chosen                               | everything       |
-| -     | `public/js`     | Browser modules; share server types through JSDoc only                             | `public/js` only |
+| Layer | Folder           | Job                                                                                | May import       |
+| ----- | ---------------- | ---------------------------------------------------------------------------------- | ---------------- |
+| 0     | `src/core`       | Config, safe errors, logging, cache                                                | core             |
+| 1     | `src/air`        | Live air data and exposure maths                                                   | core, air        |
+| 2     | `src/plan`       | Schemas, impact engine, prompt, planner, plan checks, input screen, rules fallback | core, air, plan  |
+| 3     | `src/http`       | Routes, security headers, validation, assets, rate limits                          | core, plan, http |
+| 4     | `src/compose.js` | Composition root: the only place adapters are chosen                               | everything       |
+| -     | `public/js`      | Browser modules; share server types through JSDoc only                             | `public/js` only |
 
 ## SOLID, with the files that show it
 
@@ -37,7 +37,7 @@ violation.
 | Open/closed           | Swaps are data: adding one means one entry in `SWAPS`, its impact rule and its text; the schema, prompt, finishing step and UI pick it up unchanged. Actions in [app.js](public/js/app.js) are a lookup table                                                                                          |
 | Liskov substitution   | The planner accepts any client with the Gemini SDK's `generateContent` shape and any air client with `report()`; tests substitute doubles for both                                                                                                                                                     |
 | Interface segregation | The planner depends on `{ report }` for air and `{ models: { generateContent } }` for AI, not on whole SDKs; the cache is two methods                                                                                                                                                                  |
-| Dependency inversion  | [server.js](src/server.js) creates the Gemini client, air client, logger, cache and rules fallback and injects them; no module below it constructs its own dependencies                                                                                                                                |
+| Dependency inversion  | [compose.js](src/compose.js) creates the Gemini client, air client, logger, cache and rules fallback and injects them; no module below it constructs its own dependencies                                                                                                                              |
 
 ## Limits enforced by tooling
 

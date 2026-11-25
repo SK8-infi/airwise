@@ -29,7 +29,7 @@ AirWise is fast to load, cheap to run and careful with external quotas.
 - **Cancellation:** the air lookup and the Gemini call are cancelled when the browser
   disconnects; air lookups time out after 8 seconds and each Gemini attempt after 30.
 - **Bounded memory:** the asset map, both caches and the rate limiter all have fixed upper
-  sizes, so instances stay small and stateless and scale out on Azure Container Apps or Cloud
+  sizes, so instances stay small and stateless and scale out on Vercel, Azure Container Apps or Cloud
   Run. API responses are compressed.
 
 ## Where the work happens

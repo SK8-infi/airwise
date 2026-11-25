@@ -10,3 +10,5 @@ test
 biome.json
 Dockerfile
 .dockerignore
+api
+vercel.json

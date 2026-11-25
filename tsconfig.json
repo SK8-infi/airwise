@@ -17,5 +17,5 @@
     "noImplicitOverride": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "public/js"]
+  "include": ["src", "public/js", "api"]
 }

@@ -3,3 +3,5 @@ coverage/
 .env
 *.log
 .claude/
+vercel-static/
+.vercel/

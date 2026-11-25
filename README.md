@@ -2,7 +2,7 @@
 
 **Live demo:** <https://airwise.greenmeadow-4e76982d.centralindia.azurecontainerapps.io>
 
-![Tests](https://img.shields.io/badge/tests-173%20passing-1a7f37)
+![Tests](https://img.shields.io/badge/tests-176%20passing-1a7f37)
 ![Coverage](https://img.shields.io/badge/coverage-100%25%20lines%2C%20branches%2C%20functions-1a7f37)
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AAA-0b4f8a)
 ![SonarJS](https://img.shields.io/badge/SonarJS-0%20issues-1a7f37)
@@ -105,17 +105,19 @@ flowchart LR
 ```
 
 **Layers** (enforced by [test/conventions.test.js](test/conventions.test.js)): `src/core`
-(config, errors, log, cache) ← `src/air` ← `src/plan` ← `src/http` ← `src/server.js`, the only
+(config, errors, log, cache) ← `src/air` ← `src/plan` ← `src/http` ← `src/compose.js`, the only
 module that wires them together. The browser modules in `public/js` never import server code.
 
 ```text
 src/
-  server.js           composition root: config, clients, HTTP server, graceful shutdown
+  compose.js          composition root: config, Gemini and air clients, planner, HTTP app
+  server.js           long-running server with slowloris timeouts and graceful shutdown
   core/               config.js, errors.js, log.js, cache.js
   air/                client.js (Open-Meteo), exposure.js (AQI bands, WHO, windows, dose)
   plan/               schemas.js, impact.js, prompt.js, planner.js, checks.js, screen.js,
                       finalize.js, rules.js
   http/               app.js (routes, headers, validation), assets.js, rate-limit.js
+api/index.js          Vercel function: the same app, for serverless hosting
 public/               index.html, styles.css, favicon.svg, .well-known/security.txt
   js/                 main, app, state, form, api, storage, shape, dom, render, render-air, calendar
 test/                 one suite per module, plus UI, accessibility, contrast, conventions, eval
@@ -150,7 +152,7 @@ replacing a kerosene heater takes indoor smoke from high to none.
 | Code quality      | Layered modules with tested import rules, strict type checking, 50-line function limit, SonarJS 0 issues, 0% duplication         | [CODE_QUALITY.md](CODE_QUALITY.md)           |
 | Security          | Key as a mounted secret, strict CSP with Trusted Types, Zod at every boundary, injection-safe prompts, rate and spend limits     | [SECURITY.md](SECURITY.md)                   |
 | Efficiency        | Pre-compressed in-memory assets, immutable caching, 19 KB first visit, cached air and plans, fallback instead of retries         | [EFFICIENCY.md](EFFICIENCY.md)               |
-| Testing           | 173 tests at 100% line, branch and function coverage, axe AAA, contrast arithmetic, conventions, live Gemini eval                | [TESTING.md](TESTING.md)                     |
+| Testing           | 176 tests at 100% line, branch and function coverage, axe AAA, contrast arithmetic, conventions, live Gemini eval                | [TESTING.md](TESTING.md)                     |
 | Accessibility     | WCAG 2.2 AAA where applicable: 7:1 text contrast in both schemes, keyboard, 44 px targets, reflow at 320 px, no colour-only info | [ACCESSIBILITY.md](ACCESSIBILITY.md)         |
 | Problem alignment | Every phrase of the brief mapped to a feature, its code and its tests                                                            | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |
 
@@ -192,19 +194,31 @@ npm run dev             # http://localhost:8080
 | `npm run eval`      | Live evaluation with real Gemini and air data (needs `GEMINI_API_KEY`) |
 | `npm run check`     | Lint, type check and tests, as CI runs them                            |
 
-| Variable                       | Default                                  | Purpose                                                                                                        |
-| ------------------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`               | (required unless the file is set)        | Gemini API key, for local development                                                                          |
-| `GEMINI_API_KEY_FILE`          | (unset)                                  | Path to a mounted secret file holding the key; preferred in production                                         |
-| `GEMINI_MODELS`                | `gemini-3.1-flash-lite,gemini-3.6-flash` | Models to try, in order (each must support structured output)                                                  |
-| `PORT`                         | `8080`                                   | HTTP port                                                                                                      |
-| `RATE_LIMIT_PER_MINUTE`        | `10`                                     | Plan requests allowed per client per minute                                                                    |
-| `GLOBAL_RATE_LIMIT_PER_MINUTE` | `120`                                    | Plan requests allowed per minute across all clients (caps AI spending)                                         |
-| `TRUSTED_PROXIES`              | `0`                                      | Proxies that append to `X-Forwarded-For`: `1` on Azure Container Apps or Cloud Run, `2` behind a load balancer |
+| Variable                       | Default                                  | Purpose                                                                                                                |
+| ------------------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`               | (required unless the file is set)        | Gemini API key, for local development                                                                                  |
+| `GEMINI_API_KEY_FILE`          | (unset)                                  | Path to a mounted secret file holding the key; preferred in production                                                 |
+| `GEMINI_MODELS`                | `gemini-3.1-flash-lite,gemini-3.6-flash` | Models to try, in order (each must support structured output)                                                          |
+| `PORT`                         | `8080`                                   | HTTP port                                                                                                              |
+| `RATE_LIMIT_PER_MINUTE`        | `10`                                     | Plan requests allowed per client per minute                                                                            |
+| `GLOBAL_RATE_LIMIT_PER_MINUTE` | `120`                                    | Plan requests allowed per minute across all clients (caps AI spending)                                                 |
+| `TRUSTED_PROXIES`              | `0`                                      | Proxies that append to `X-Forwarded-For`: `1` on Vercel, Azure Container Apps or Cloud Run, `2` behind a load balancer |
 
 ## Deploy
 
-**Azure Container Apps** (the live demo). Azure builds the image from the
+**Vercel** (the live demo). [api/index.js](api/index.js) runs the same app as a Vercel Node.js
+function, and [vercel.json](vercel.json) sends every path to it, so pages and assets keep the
+app's own security headers and caching.
+
+1. In Vercel, choose **Add New → Project** and import this repository (no build settings needed).
+2. Add the environment variables `GEMINI_API_KEY` (marked **Sensitive**) and `TRUSTED_PROXIES=1`
+   (Vercel writes the client address into `X-Forwarded-For`).
+3. Deploy. Every push to `main` redeploys.
+
+Rate limits and caches are kept per function instance; the global limit still caps Gemini
+spending.
+
+**Azure Container Apps.** Azure builds the image from the
 [Dockerfile](Dockerfile), so no local Docker is needed.
 
 ```bash

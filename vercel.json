@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "node -e \"require('node:fs').mkdirSync('vercel-static', { recursive: true })\"",
+  "outputDirectory": "vercel-static",
+  "functions": {
+    "api/index.js": { "includeFiles": "public/{**,.well-known/**}", "maxDuration": 60 }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}

@@ -4,4 +4,4 @@ useDefault = true
 
 [allowlist]
 description = "Fake test keys, and the browser storage name in the first commit (not a secret)"
-regexes = ['''AQ\.test-[\w-]+''']
+regexes = ['''AQ\.test-[\w-]+''', '''airwise\.plan\.v1''']

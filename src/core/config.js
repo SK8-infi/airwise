@@ -8,7 +8,7 @@ const EnvSchema = z.object({
   GEMINI_API_KEY_FILE: z.string().min(1, 'GEMINI_API_KEY_FILE must not be empty').optional(),
   GEMINI_MODELS: z
     .string()
-    .default('gemini-3.1-flash-lite,gemini-3.6-flash')
+    .default('gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.5-flash-lite')
     .transform((list) =>
       list
         .split(',')

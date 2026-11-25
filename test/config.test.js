@@ -11,7 +11,7 @@ describe('loadConfig', () => {
   it('applies safe defaults', () => {
     assert.deepEqual(loadConfig({ GEMINI_API_KEY: KEY }), {
       apiKey: KEY,
-      models: ['gemini-3.1-flash-lite', 'gemini-3.6-flash'],
+      models: ['gemini-3.1-flash-lite', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'],
       port: 8080,
       rateLimitPerMinute: 10,
       globalRateLimitPerMinute: 120,

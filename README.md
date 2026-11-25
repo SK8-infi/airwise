@@ -68,12 +68,12 @@ are separated in code, not just in a prompt.
    slow or out of quota, built-in rules write the plan from the same live data, and the page
    says so.
 
-| Decision                                          | Why                                                                                                    |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Server-side Node.js with Hono, vanilla JS browser | Four runtime dependencies, no build step, a 19 KB first visit, and the API key never leaves the server |
-| Open-Meteo for air data                           | Keyless, global and free, based on CAMS forecasts; one request per place every 30 minutes              |
-| Gemini with a model fallback chain                | `gemini-3.1-flash-lite` first for speed, then `gemini-3.6-flash`; then rules                           |
-| Plans stored only in the browser                  | Health and household details never need a database                                                     |
+| Decision                                          | Why                                                                                                        |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Server-side Node.js with Hono, vanilla JS browser | Four runtime dependencies, no build step, a 19 KB first visit, and the API key never leaves the server     |
+| Open-Meteo for air data                           | Keyless, global and free, based on CAMS forecasts; one request per place every 30 minutes                  |
+| Gemini with a model fallback chain                | `gemini-3.1-flash-lite` first for speed, then `gemini-3.6-flash`, then `gemini-3.5-flash-lite`; then rules |
+| Plans stored only in the browser                  | Health and household details never need a database                                                         |
 
 ## How the solution works
 
@@ -194,15 +194,15 @@ npm run dev             # http://localhost:8080
 | `npm run eval`      | Live evaluation with real Gemini and air data (needs `GEMINI_API_KEY`) |
 | `npm run check`     | Lint, type check and tests, as CI runs them                            |
 
-| Variable                       | Default                                  | Purpose                                                                                                                |
-| ------------------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`               | (required unless the file is set)        | Gemini API key, for local development                                                                                  |
-| `GEMINI_API_KEY_FILE`          | (unset)                                  | Path to a mounted secret file holding the key; preferred in production                                                 |
-| `GEMINI_MODELS`                | `gemini-3.1-flash-lite,gemini-3.6-flash` | Models to try, in order (each must support structured output)                                                          |
-| `PORT`                         | `8080`                                   | HTTP port                                                                                                              |
-| `RATE_LIMIT_PER_MINUTE`        | `10`                                     | Plan requests allowed per client per minute                                                                            |
-| `GLOBAL_RATE_LIMIT_PER_MINUTE` | `120`                                    | Plan requests allowed per minute across all clients (caps AI spending)                                                 |
-| `TRUSTED_PROXIES`              | `0`                                      | Proxies that append to `X-Forwarded-For`: `1` on Vercel, Azure Container Apps or Cloud Run, `2` behind a load balancer |
+| Variable                       | Default                                                        | Purpose                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY`               | (required unless the file is set)                              | Gemini API key, for local development                                                                                  |
+| `GEMINI_API_KEY_FILE`          | (unset)                                                        | Path to a mounted secret file holding the key; preferred in production                                                 |
+| `GEMINI_MODELS`                | `gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.5-flash-lite` | Models to try, in order (each must support structured output)                                                          |
+| `PORT`                         | `8080`                                                         | HTTP port                                                                                                              |
+| `RATE_LIMIT_PER_MINUTE`        | `10`                                                           | Plan requests allowed per client per minute                                                                            |
+| `GLOBAL_RATE_LIMIT_PER_MINUTE` | `120`                                                          | Plan requests allowed per minute across all clients (caps AI spending)                                                 |
+| `TRUSTED_PROXIES`              | `0`                                                            | Proxies that append to `X-Forwarded-For`: `1` on Vercel, Azure Container Apps or Cloud Run, `2` behind a load balancer |
 
 ## Deploy
 

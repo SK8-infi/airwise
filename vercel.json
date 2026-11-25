@@ -5,7 +5,7 @@
   "buildCommand": "node -e \"require('node:fs').mkdirSync('vercel-static', { recursive: true })\"",
   "outputDirectory": "vercel-static",
   "functions": {
-    "api/index.js": { "includeFiles": "public/{**,.well-known/**}", "maxDuration": 60 }
+    "api/index.js": { "includeFiles": "public/{**,.well-known/**}", "maxDuration": 120 }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }

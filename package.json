@@ -1,0 +1,55 @@
+{
+  "name": "airwise",
+  "version": "1.0.0",
+  "description": "GenAI clean-air assistant for families and communities facing winter smog: live air data, a low-exposure daily routine, indoor air fixes and low-emission swaps with their measured impact, powered by Google Gemini.",
+  "keywords": [
+    "air-quality",
+    "air-pollution",
+    "smog",
+    "pm2-5",
+    "generative-ai",
+    "gemini",
+    "hono",
+    "accessibility",
+    "wcag"
+  ],
+  "homepage": "https://airwise.greenmeadow-4e76982d.centralindia.azurecontainerapps.io",
+  "bugs": {
+    "url": "https://github.com/SK8-infi/airwise/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SK8-infi/airwise.git"
+  },
+  "license": "MIT",
+  "author": "SK8-infi",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -p .",
+    "test": "node --test --disable-warning=ExperimentalWarning --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-include=\"public/**\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \"test/**/*.test.js\"",
+    "eval": "node --env-file-if-exists=.env --test test/gemini.eval.js",
+    "check": "npm run lint && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@google/genai": "2.32.0",
+    "@hono/node-server": "2.1.5",
+    "hono": "4.13.16",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.4",
+    "@types/node": "22.20.5",
+    "axe-core": "4.14.0",
+    "jsdom": "29.1.1",
+    "typescript": "7.0.2"
+  }
+}

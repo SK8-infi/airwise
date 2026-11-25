@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirWise · Clean-air plans for smog season</title>
+  <meta name="description" content="AirWise uses live air-quality data and Google Gemini to plan low-exposure routines, indoor air fixes and sustainable swaps for your household or community group, with the impact of every choice explained.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="modulepreload" href="/js/app.js">
+  <link rel="modulepreload" href="/js/render.js">
+  <link rel="modulepreload" href="/js/form.js">
+  <link rel="modulepreload" href="/js/api.js">
+  <link rel="modulepreload" href="/js/storage.js">
+  <link rel="modulepreload" href="/js/shape.js">
+  <link rel="modulepreload" href="/js/state.js">
+  <link rel="modulepreload" href="/js/dom.js">
+  <link rel="modulepreload" href="/js/render-air.js">
+  <link rel="modulepreload" href="/js/calendar.js">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="sky">
+    <div class="wrap topbar">
+      <p class="brand"><img class="brand-mark" src="/favicon.svg" alt="" width="36" height="36"> AirWise</p>
+      <p class="pill">Live air data · Google Gemini</p>
+    </div>
+    <div class="wrap hero">
+      <h1>Breathe easier through smog season.</h1>
+      <p class="lede">Tell AirWise about your household, or about a group you look after, such as a residents' association, a school or a workplace. It checks the air where you live right now and plans your day around it: when to go out, how to keep indoor air clean, and which everyday swaps cut pollution, with the effect of each choice spelled out.</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap dashboard" tabindex="-1">
+    <section id="planner" class="card household" aria-labelledby="planner-heading">
+      <h2 id="planner-heading">Your household or group</h2>
+      <p class="hint">All fields are required unless marked optional.</p>
+      <noscript><p class="alert">AirWise needs JavaScript to create plans. Please enable it and reload the page.</p></noscript>
+
+      <form id="plan-form" method="post" novalidate>
+        <div class="field">
+          <label for="location">City or town</label>
+          <input id="location" name="location" type="text" minlength="2" maxlength="100" required autocomplete="address-level2" aria-describedby="location-hint location-error">
+          <p class="hint" id="location-hint">Where you live. We use it to fetch live air quality.</p>
+          <p class="field-error" id="location-error"></p>
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="audience">Who is this plan for?</label>
+            <select id="audience" name="audience" aria-describedby="audience-hint">
+              <option value="household">My household</option>
+              <option value="neighbourhood">A residents' association or neighbourhood</option>
+              <option value="school">A school or college</option>
+              <option value="workplace">A workplace</option>
+              <option value="community_centre">A community centre or place of worship</option>
+            </select>
+            <p class="hint" id="audience-hint">Groups get a shared plan and their combined impact.</p>
+          </div>
+          <div class="field">
+            <label for="people">Number of people</label>
+            <input id="people" name="people" type="number" inputmode="numeric" min="1" max="50000" step="1" required aria-describedby="people-hint people-error">
+            <p class="hint" id="people-hint">Everyone at home, children included (up to 30), or everyone in the group (up to 50,000).</p>
+            <p class="field-error" id="people-error"></p>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Who needs extra care? <span class="label-note">(optional)</span></legend>
+          <div class="options">
+            <label class="option"><input type="checkbox" name="groups" value="children"> Children</label>
+            <label class="option"><input type="checkbox" name="groups" value="elderly"> Older adults</label>
+            <label class="option"><input type="checkbox" name="groups" value="pregnant"> Someone pregnant</label>
+            <label class="option"><input type="checkbox" name="groups" value="respiratory"> Asthma or lung condition</label>
+            <label class="option"><input type="checkbox" name="groups" value="heart"> Heart condition</label>
+            <label class="option"><input type="checkbox" name="groups" value="outdoor_workers"> Works outdoors</label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="commute">Main way of getting around</label>
+          <select id="commute" name="commute" aria-describedby="commute-hint">
+            <option value="car_petrol">Petrol car</option>
+            <option value="car_diesel">Diesel car</option>
+            <option value="car_cng">CNG car</option>
+            <option value="two_wheeler">Motorbike or scooter</option>
+            <option value="auto_rickshaw">Auto-rickshaw</option>
+            <option value="bus">Bus</option>
+            <option value="metro">Metro or train</option>
+            <option value="cycle_walk">Cycle or walk</option>
+            <option value="none">No regular commute</option>
+          </select>
+          <p class="hint" id="commute-hint">For the person who travels most, such as to work or school. For a group, a typical member.</p>
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="commuteKm">One-way distance (km)</label>
+            <input id="commuteKm" name="commuteKm" type="number" inputmode="decimal" min="0" max="200" step="any" aria-describedby="commuteKm-hint commuteKm-error">
+            <p class="hint" id="commuteKm-hint">Leave empty if there is no commute.</p>
+            <p class="field-error" id="commuteKm-error"></p>
+          </div>
+          <div class="field">
+            <label for="commuteDays">Days per week</label>
+            <input id="commuteDays" name="commuteDays" type="number" inputmode="numeric" min="0" max="7" step="1" aria-describedby="commuteDays-hint commuteDays-error">
+            <p class="hint" id="commuteDays-hint">0 to 7.</p>
+            <p class="field-error" id="commuteDays-error"></p>
+          </div>
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="cooking">Cooking fuel</label>
+            <select id="cooking" name="cooking" aria-describedby="cooking-hint">
+              <option value="lpg">LPG cylinder</option>
+              <option value="piped_gas">Piped gas</option>
+              <option value="electric">Electric or induction</option>
+              <option value="biomass">Wood, dung or crop waste</option>
+              <option value="kerosene">Kerosene</option>
+              <option value="coal">Coal</option>
+            </select>
+            <p class="hint" id="cooking-hint">What you cook on most days.</p>
+          </div>
+          <div class="field">
+            <label for="heating">Winter heating</label>
+            <select id="heating" name="heating" aria-describedby="heating-hint">
+              <option value="none">None</option>
+              <option value="electric">Electric heater</option>
+              <option value="gas">Gas heater</option>
+              <option value="wood_coal">Wood, coal or brazier</option>
+              <option value="kerosene">Kerosene heater</option>
+            </select>
+            <p class="hint" id="heating-hint">How you keep warm in winter.</p>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Do you have an air purifier?</legend>
+          <div class="options inline">
+            <label class="option"><input type="radio" name="purifier" value="no" checked> No</label>
+            <label class="option"><input type="radio" name="purifier" value="yes"> Yes</label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="notes">Routines and constraints <span class="label-note">(optional)</span></label>
+          <textarea id="notes" name="notes" rows="3" maxlength="500" aria-describedby="notes-hint"></textarea>
+          <p class="hint" id="notes-hint">For example “kids walk to school at 7:30”, “night shifts”, “tight budget” or “we jog every morning”.</p>
+        </div>
+
+        <div class="field">
+          <label for="language">Plan language</label>
+          <select id="language" name="language" aria-describedby="language-hint">
+            <option value="en" lang="en">English</option>
+            <option value="hi" lang="hi">हिन्दी (Hindi)</option>
+            <option value="es" lang="es">Español (Spanish)</option>
+            <option value="fr" lang="fr">Français (French)</option>
+            <option value="de" lang="de">Deutsch (German)</option>
+            <option value="pt" lang="pt">Português (Portuguese)</option>
+          </select>
+          <p class="hint" id="language-hint">Gemini writes your plan in this language. The page itself stays in English.</p>
+        </div>
+
+        <button type="submit" class="primary">Check my air and plan my day</button>
+        <p class="status" role="status"></p>
+        <p class="alert" role="alert"></p>
+      </form>
+    </section>
+
+    <div class="board">
+      <section id="empty-state" class="card empty" aria-labelledby="empty-heading">
+        <h2 id="empty-heading">Your clean-air plan will appear here</h2>
+        <p>AirWise combines live air readings for your city with what you tell it about your home.</p>
+        <ul class="previews">
+          <li><strong>Air right now</strong> The air quality index, fine-particle level and what it means for your family.</li>
+          <li><strong>Best hours to go out</strong> The cleanest and dirtiest hours of the next day.</li>
+          <li><strong>Indoor air fixes</strong> Practical steps, cheapest first.</li>
+          <li><strong>Sustainable swaps</strong> With the carbon dioxide or smoke each one saves.</li>
+        </ul>
+      </section>
+
+      <section id="results" aria-labelledby="plan-title" hidden>
+        <div class="card plan-head">
+          <p class="eyebrow" id="plan-place"></p>
+          <h2 id="plan-title" tabindex="-1">Your plan</h2>
+          <p id="plan-summary"></p>
+          <p class="hint" id="plan-author"></p>
+          <p class="notice" id="plan-screening" role="note" hidden></p>
+          <nav aria-label="Plan sections">
+            <ul class="toc">
+              <li><a href="#air-now">Air now<span class="visually-hidden"> section</span></a></li>
+              <li><a href="#routine">Routine<span class="visually-hidden"> section</span></a></li>
+              <li><a href="#indoor">Indoor<span class="visually-hidden"> section</span></a></li>
+              <li><a href="#swaps">Swaps<span class="visually-hidden"> section</span></a></li>
+              <li><a href="#protect">Protect<span class="visually-hidden"> section</span></a></li>
+              <li><a href="#refine">Refine<span class="visually-hidden"> section</span></a></li>
+            </ul>
+          </nav>
+          <div class="actions">
+            <button type="button" data-action="print">Print or save as <abbr title="Portable Document Format">PDF</abbr></button>
+            <button type="button" data-action="undo" hidden>Undo last change</button>
+            <button type="button" data-action="reset">Start over</button>
+          </div>
+        </div>
+
+        <section id="air-now" class="card" aria-labelledby="air-heading">
+          <h3 id="air-heading">Air right now</h3>
+          <div class="reading">
+            <p class="aqi"><span class="aqi-value" id="air-aqi"></span> <span class="aqi-unit"><abbr title="air quality index">AQI</abbr> (US)</span></p>
+            <p class="band" id="air-category"></p>
+          </div>
+          <div class="scale" aria-hidden="true">
+            <span class="marker" id="air-marker"></span>
+          </div>
+          <p id="air-pm"></p>
+          <p class="mask" id="air-mask"></p>
+          <p class="hint" id="air-time"></p>
+        </section>
+
+        <section id="forecast" class="card" aria-labelledby="forecast-heading">
+          <h3 id="forecast-heading">Next 24 hours</h3>
+          <p id="forecast-windows"></p>
+          <div class="bars" id="forecast-bars" aria-hidden="true"></div>
+          <details>
+            <summary>Hourly readings</summary>
+            <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: the table may scroll sideways at large text sizes (WCAG 1.4.10), so keyboard users must be able to focus and scroll the region. -->
+            <section class="table-scroll" aria-labelledby="forecast-caption" tabindex="0">
+              <table>
+                <caption id="forecast-caption">Forecast for the next 24 hours</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col" class="num"><abbr title="fine particles smaller than 2.5 micrometres">PM2.5</abbr> (µg/m³)</th>
+                    <th scope="col" class="num"><abbr title="air quality index">AQI</abbr></th>
+                    <th scope="col">Level</th>
+                  </tr>
+                </thead>
+                <tbody id="forecast-rows"></tbody>
+              </table>
+            </section>
+          </details>
+        </section>
+
+        <section id="routine" class="card" aria-labelledby="routine-heading">
+          <h3 id="routine-heading">Your low-exposure routine for the next 24 hours</h3>
+          <p id="routine-progress" class="progress" aria-live="polite"></p>
+          <ol id="routine-list" class="checklist routine"></ol>
+        </section>
+
+        <section id="indoor" class="card" aria-labelledby="indoor-heading">
+          <h3 id="indoor-heading">Indoor air fixes</h3>
+          <p id="fix-progress" class="progress" aria-live="polite"></p>
+          <ul id="fix-list" class="checklist"></ul>
+        </section>
+
+        <section id="swaps" class="card" aria-labelledby="swaps-heading">
+          <h3 id="swaps-heading">Sustainable swaps</h3>
+          <p id="swap-tally" class="progress" aria-live="polite"></p>
+          <ul id="swap-list" class="checklist"></ul>
+        </section>
+
+        <section id="protect" class="card" aria-labelledby="protect-heading">
+          <h3 id="protect-heading">Protecting vulnerable people</h3>
+          <ul id="protect-list" class="protect"></ul>
+          <p class="hint">This is general guidance, not medical advice. See a doctor promptly for breathlessness, chest pain or a worsening cough.</p>
+        </section>
+
+        <section id="refine" class="card" aria-labelledby="refine-heading">
+          <h3 id="refine-heading">Refine with <abbr title="artificial intelligence">AI</abbr></h3>
+          <form id="refine-form" method="post" novalidate>
+            <div class="field">
+              <label for="feedback">What should change?</label>
+              <textarea id="feedback" name="feedback" rows="3" minlength="3" maxlength="400" required aria-describedby="feedback-hint feedback-error"></textarea>
+              <p class="hint" id="feedback-hint">For example “we can’t afford a purifier”, “I work night shifts” or “add tips for our dog”.</p>
+              <p class="field-error" id="feedback-error"></p>
+            </div>
+            <button type="submit" class="primary">Update my plan</button>
+            <p class="status" role="status"></p>
+            <p class="alert" role="alert"></p>
+          </form>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <section class="glossary" aria-labelledby="glossary-heading">
+        <h2 id="glossary-heading">Words used on this page</h2>
+        <dl>
+          <div><dt><abbr title="artificial intelligence">AI</abbr></dt><dd>Artificial intelligence. AirWise uses Google Gemini, an AI model, to write your plan.</dd></div>
+          <div><dt><abbr title="air quality index">AQI</abbr></dt><dd>Air quality index: one number for how polluted the air is. Higher is worse; above 150 is unhealthy for everyone.</dd></div>
+          <div><dt><abbr title="fine particles smaller than 2.5 micrometres">PM2.5</abbr></dt><dd>Fine particles small enough to reach deep into the lungs and blood. The main danger in winter smog.</dd></div>
+          <div><dt>µg/m³</dt><dd>Micrograms per cubic metre: how much of a pollutant is in the air. The World Health Organization advises a daily average of 15 or less for PM2.5.</dd></div>
+          <div><dt>N95 or FFP2 mask</dt><dd>A close-fitting mask that filters most fine particles. Cloth and surgical masks do not.</dd></div>
+          <div><dt><abbr title="carbon dioxide">CO₂</abbr></dt><dd>Carbon dioxide, the main gas that heats the climate. Burning fuel releases it alongside smoke.</dd></div>
+          <div><dt><abbr title="Portable Document Format">PDF</abbr></dt><dd>Portable Document Format: a file you can print or share that looks the same on every device.</dd></div>
+        </dl>
+      </section>
+      <p>Live air-quality data from <a href="https://open-meteo.com/">Open-Meteo</a>, based on the Copernicus Atmosphere Monitoring Service. Readings are model estimates and can differ from local monitors.</p>
+      <p>AirWise gives general guidance, not medical advice. Your details are sent to Google Gemini only to create your plan; nothing is stored on our servers, and your plan stays in this browser.</p>
+    </div>
+  </footer>
+</body>
+</html>

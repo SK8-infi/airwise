@@ -70,7 +70,7 @@ are separated in code, not just in a prompt.
 
 | Decision                                                       | Why                                                                                                              |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| TypeScript throughout, Node.js with Hono, no browser framework | Strict types end to end, four runtime dependencies, a 17 KB first visit, and the API key never leaves the server |
+| TypeScript throughout, Node.js with Hono, no browser framework | Strict types end to end, four runtime dependencies, a 20 KB first visit, and the API key never leaves the server |
 | Open-Meteo for air data                                        | Keyless, global and free, based on CAMS forecasts; one request per place every 30 minutes                        |
 | Gemini with a model fallback chain                             | `gemini-3.1-flash-lite` first for speed, then `gemini-3.6-flash`, then `gemini-3.5-flash-lite`; then rules       |
 | Plans stored only in the browser                               | Health and household details never need a database                                                               |
@@ -155,7 +155,7 @@ replacing a kerosene heater takes indoor smoke from high to none.
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | Code quality      | Strict TypeScript throughout, layered modules with tested import rules, functions of at most 30 lines and 3 parameters, SonarJS 0 issues, 0% duplication | [CODE_QUALITY.md](CODE_QUALITY.md)           |
 | Security          | Key as a mounted secret, strict CSP with Trusted Types, Zod at every boundary, injection-safe prompts, rate and spend limits                             | [SECURITY.md](SECURITY.md)                   |
-| Efficiency        | Pre-compressed in-memory assets, immutable caching, 17 KB first visit, cached air and plans, fallback instead of retries                                 | [EFFICIENCY.md](EFFICIENCY.md)               |
+| Efficiency        | Pre-compressed in-memory assets, immutable caching, 20 KB first visit, cached air and plans, fallback instead of retries                                 | [EFFICIENCY.md](EFFICIENCY.md)               |
 | Testing           | 180 tests at 100% line, branch and function coverage, axe AAA, contrast arithmetic, conventions, live Gemini eval                                        | [TESTING.md](TESTING.md)                     |
 | Accessibility     | WCAG 2.2 AAA where applicable: 7:1 text contrast in both schemes, keyboard, 44 px targets, reflow at 320 px, no colour-only info                         | [ACCESSIBILITY.md](ACCESSIBILITY.md)         |
 | Problem alignment | Every phrase of the brief mapped to a feature, its code and its tests                                                                                    | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |

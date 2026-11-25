@@ -1,8 +1,9 @@
 /**
  * Builds the runnable JavaScript from the TypeScript sources with Node's own type stripper
  * (node:module): src/ becomes dist/ (the server) and web/ becomes public/js/ (the browser
- * modules), without types or comments. The sources use only erasable syntax, so the output is
- * the same code. tsc only type-checks (npm run typecheck); there is no bundler.
+ * modules). Types become whitespace, so the output keeps the source's line and column numbers;
+ * the sources use only erasable syntax, so nothing else changes. tsc only type-checks
+ * (npm run typecheck); there is no bundler.
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
@@ -28,7 +29,7 @@ for (const [from, to] of TARGETS) {
     const code = readFileSync(join(ROOT, from, file), 'utf8');
     const target = join(ROOT, to, file.replace(/\.ts$/, '.js'));
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, toJsImports(stripTypeScriptTypes(code, { mode: 'transform' })));
+    writeFileSync(target, toJsImports(stripTypeScriptTypes(code, { mode: 'strip' })));
   }
   console.log(`built ${sources.length} modules: ${from}/ → ${relative(ROOT, join(ROOT, to))}/`);
 }

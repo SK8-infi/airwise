@@ -10,7 +10,7 @@ import { COMMUTES, COOKING_FUELS, GROUPS, HEATING, LANGUAGES } from '../src/plan
 import { aiPlan, airReport, validProfile } from './helpers.js';
 
 const HTML = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
-const STORAGE_KEY = 'airwise.plan.v1';
+const STORAGE_ITEM = 'airwise.plan.v1';
 const AXE_TAGS = [
   'wcag2a',
   'wcag2aa',
@@ -54,7 +54,7 @@ function load({ fetch = async () => reply(200, { plan: savedPlan().plan }), save
   });
   if (saved) {
     window.localStorage.setItem(
-      STORAGE_KEY,
+      STORAGE_ITEM,
       typeof saved === 'string' ? saved : JSON.stringify(saved),
     );
   }
@@ -244,7 +244,7 @@ describe('household form', () => {
     assert.equal($('#routine-progress').textContent, '0 of 4 steps done');
     assert.equal($('#fix-progress').textContent, '0 of 3 fixes in place');
     assert.match($('#swap-tally').textContent, /Tick the swaps/);
-    assert.equal(JSON.parse(localStorage.getItem(STORAGE_KEY)).profile.language, 'hi');
+    assert.equal(JSON.parse(localStorage.getItem(STORAGE_ITEM)).profile.language, 'hi');
     assert.deepEqual(await axeViolations(window), []);
   });
 
@@ -359,19 +359,19 @@ describe('saved plan', () => {
     ]) {
       const { $ } = load({ saved: broken });
       assert.equal($('#results').hidden, true);
-      assert.equal(localStorage.getItem(STORAGE_KEY), null, 'invalid data is discarded');
+      assert.equal(localStorage.getItem(STORAGE_ITEM), null, 'invalid data is discarded');
     }
     // A plan of the right shape that still cannot be shown is forgotten too.
     const unshowable = savedPlan();
     unshowable.plan.air.time = 'not a time';
     const { $ } = load({ saved: unshowable });
     assert.equal($('#results').hidden, true);
-    assert.equal(localStorage.getItem(STORAGE_KEY), null);
+    assert.equal(localStorage.getItem(STORAGE_ITEM), null);
   });
 
   it('tracks steps, fixes and swaps as they are ticked, with the combined impact', () => {
     const { $, window } = load({ saved: savedPlan() });
-    const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const stored = () => JSON.parse(localStorage.getItem(STORAGE_ITEM));
     $('#routine-1').click();
     $('#fix-0').click();
     assert.equal($('#routine-progress').textContent, '1 of 4 steps done');
@@ -485,7 +485,7 @@ describe('saved plan', () => {
     window.confirm = () => true;
     $('[data-action="reset"]').click();
     assert.equal($('#results').hidden, true);
-    assert.equal(localStorage.getItem(STORAGE_KEY), null);
+    assert.equal(localStorage.getItem(STORAGE_ITEM), null);
     assert.equal(window.document.activeElement, $('#plan-form input'));
     assert.equal(window.document.title, 'AirWise · Clean-air plans for smog season');
 

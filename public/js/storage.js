@@ -2,7 +2,7 @@
 
 import { isSavedPlan } from './shape.js';
 
-const STORAGE_KEY = 'airwise.plan.v1';
+const STORAGE_ITEM = 'airwise.plan.v1';
 
 /** @typedef {import('./render.js').SavedPlan} SavedPlan */
 
@@ -12,9 +12,9 @@ const STORAGE_KEY = 'airwise.plan.v1';
  */
 export function readSaved() {
   try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    const value = JSON.parse(localStorage.getItem(STORAGE_ITEM) ?? 'null');
     if (isSavedPlan(value)) return { ...value, done: value.done ?? [] };
-    if (value !== null) localStorage.removeItem(STORAGE_KEY);
+    if (value !== null) localStorage.removeItem(STORAGE_ITEM);
     return null;
   } catch {
     return null;
@@ -24,8 +24,8 @@ export function readSaved() {
 /** @param {SavedPlan | null} value */
 export function writeSaved(value) {
   try {
-    if (value) localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-    else localStorage.removeItem(STORAGE_KEY);
+    if (value) localStorage.setItem(STORAGE_ITEM, JSON.stringify(value));
+    else localStorage.removeItem(STORAGE_ITEM);
   } catch {
     // Storage may be unavailable (private browsing, quota); the plan still works this visit.
   }

@@ -3,5 +3,5 @@
 useDefault = true
 
 [allowlist]
-description = "Obviously fake API keys used as test fixtures"
+description = "Fake test keys, and the browser storage name in the first commit (not a secret)"
 regexes = ['''AQ\.test-[\w-]+''']

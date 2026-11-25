@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 // A fake key with the right shape; the module reads the environment when it is imported.
 process.env.GEMINI_API_KEY = 'AQ.test-vercel-function-key';
 process.env.TRUSTED_PROXIES = '1';
-const vercel = await import('../api/index.js');
+const vercel = await import('../src/vercel.ts');
 
 describe('Vercel function', () => {
   it('serves the page with the app’s own security headers', async () => {

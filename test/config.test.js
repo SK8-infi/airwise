@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { loadConfig } from '../src/core/config.js';
+import { loadConfig } from '../src/core/config.ts';
 
 const KEY = 'AQ.test-key-0123456789abcdef';
 

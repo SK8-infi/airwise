@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { Hono } from 'hono';
-import { loadAssets, serveAssets } from '../src/http/assets.js';
+import { loadAssets, serveAssets } from '../src/http/assets.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'airwise-assets-'));
 mkdirSync(join(dir, 'js'));

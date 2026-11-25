@@ -12,3 +12,5 @@ Dockerfile
 .dockerignore
 api
 vercel.json
+dist
+public/js

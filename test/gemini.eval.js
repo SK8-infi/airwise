@@ -7,10 +7,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { GoogleGenAI } from '@google/genai';
-import { createAirClient } from '../src/air/client.js';
-import { loadConfig } from '../src/core/config.js';
-import { createPlanner } from '../src/plan/planner.js';
-import { ProfileSchema } from '../src/plan/schemas.js';
+import { createAirClient } from '../src/air/client.ts';
+import { loadConfig } from '../src/core/config.ts';
+import { createPlanner } from '../src/plan/planner.ts';
+import { ProfileSchema } from '../src/plan/schemas.ts';
 
 const config = loadConfig();
 const planner = createPlanner({

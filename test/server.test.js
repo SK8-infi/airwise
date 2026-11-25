@@ -30,9 +30,13 @@ const firstLine = (child) =>
 describe('server bootstrap', () => {
   it('boots, answers health checks, keeps the key out of logs and stops on SIGTERM', async (t) => {
     const port = await freePort();
-    const child = spawn(process.execPath, ['src/server.js'], {
-      env: { ...process.env, GEMINI_API_KEY: KEY, PORT: String(port) },
-    });
+    const child = spawn(
+      process.execPath,
+      ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', 'src/server.ts'],
+      {
+        env: { ...process.env, GEMINI_API_KEY: KEY, PORT: String(port) },
+      },
+    );
     t.after(() => child.kill('SIGKILL'));
 
     const line = await firstLine(child);

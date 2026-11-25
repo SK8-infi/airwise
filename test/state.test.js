@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  adoptedImpact,
-  EMPTY,
-  replacePlan,
-  setProgress,
-  stepKey,
-  undo,
-} from '../public/js/state.js';
-import { finalizePlan } from '../src/plan/finalize.js';
+import { finalizePlan } from '../src/plan/finalize.ts';
+import { adoptedImpact, EMPTY, replacePlan, setProgress, stepKey, undo } from '../web/state.ts';
 import { aiPlan, airReport, validProfile } from './helpers.js';
 
 const profile = validProfile();

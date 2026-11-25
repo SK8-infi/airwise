@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { screenRequest, screenText } from '../src/plan/screen.js';
+import { screenRequest, screenText } from '../src/plan/screen.ts';
 import { aiPlan, validProfile } from './helpers.js';
 
 describe('screenText', () => {

@@ -6,7 +6,7 @@ import {
   PlanRequestSchema,
   PlanSchema,
   ProfileSchema,
-} from '../src/plan/schemas.js';
+} from '../src/plan/schemas.ts';
 import { aiPlan, validProfile } from './helpers.js';
 
 /** @returns {string[]} the issue messages for an invalid profile */

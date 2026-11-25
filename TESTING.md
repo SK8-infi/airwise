@@ -1,8 +1,9 @@
 # Testing
 
 `npm test` runs 180 tests with Node's built-in test runner and fails unless **100% of lines,
-branches and functions** are covered, in both the server and the browser code. It needs no
-network and no API key: Gemini and Open-Meteo are replaced by test doubles
+branches and functions** are covered, in both the server and the browser code. Tests run directly
+on the TypeScript sources through Node's type stripping, so coverage is measured on the code
+as written. It needs no network and no API key: Gemini and Open-Meteo are replaced by test doubles
 ([test/helpers.js](test/helpers.js)). CI runs it on every push with lint, the type check,
 `npm audit`, registry signature checks, gitleaks and CodeQL.
 

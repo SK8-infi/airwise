@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { COMMUTES, COOKING_FUELS, GROUPS, HEATING, LANGUAGES } from '../src/plan/schemas.js';
+import { COMMUTES, COOKING_FUELS, GROUPS, HEATING, LANGUAGES } from '../src/plan/schemas.ts';
 import { axeViolations, load } from './support/page.js';
 
 describe('household form', () => {

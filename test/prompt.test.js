@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildPrompt, SYSTEM_INSTRUCTION } from '../src/plan/prompt.js';
+import { buildPrompt, SYSTEM_INSTRUCTION } from '../src/plan/prompt.ts';
 import { aiPlan, airReport, validProfile } from './helpers.js';
 
 const promptFor = (profile = validProfile(), report = airReport()) =>

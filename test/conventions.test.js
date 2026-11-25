@@ -24,13 +24,13 @@ const filesIn = (folder, extension) =>
       return [relative(ROOT, path).split(sep).join('/'), readFileSync(path, 'utf8')];
     });
 
-/** Every JavaScript module in a folder. */
-const modules = (folder) => filesIn(folder, '.js');
+/** Every JavaScript test file or TypeScript source module in a folder. */
+const modules = (folder) => filesIn(folder, folder === 'test' ? '.js' : '.ts');
 /** The number of lines in a file. */
 const lineCount = (source) => source.split('\n').length;
 
 const SERVER = modules('src');
-const BROWSER = modules('public/js');
+const BROWSER = modules('web');
 const ALL = [...SERVER, ...BROWSER];
 
 /**
@@ -47,16 +47,16 @@ const ALLOWED = {
 /** The folder a module sits in under src/: its layer ("src" for the composition root). */
 const layerOf = (path) => path.split('/').at(-2);
 
-/** Relative import specifiers in a module (static imports only, not JSDoc types). */
+/** Relative specifiers of a module's value imports (type-only imports vanish at build). */
 const importsOf = (source) =>
-  [...source.matchAll(/^import .* from '(\.[^']+)';$/gm)].map(([, spec]) => spec);
+  [...source.matchAll(/^import (?!type )[^;]* from '(\.[^']+)';$/gm)].map(([, spec]) => spec);
 
 describe('architecture', () => {
-  it('keeps server layers pointing downwards: core ← air ← plan ← http ← server.js', () => {
+  it('keeps server layers pointing downwards: core ← air ← plan ← http ← compose.ts', () => {
     const violations = [];
     for (const [path, source] of SERVER) {
       const layer = layerOf(path);
-      if (layer === 'src') continue; // src/server.js wires everything together.
+      if (layer === 'src') continue; // The composition root wires everything together.
       for (const spec of importsOf(source)) {
         const target = new URL(spec, `file:///${path}`).pathname.split('/').at(-2);
         if (!ALLOWED[layer].includes(target)) violations.push(`${path} → ${spec}`);
@@ -65,9 +65,9 @@ describe('architecture', () => {
     assert.deepEqual(violations, []);
   });
 
-  it('never bundles server code into the browser (only JSDoc types are shared)', () => {
+  it('never bundles server code into the browser (only types are shared)', () => {
     for (const [path, source] of BROWSER) {
-      for (const spec of importsOf(source)) assert.match(spec, /^\.\/[\w-]+\.js$/, path);
+      for (const spec of importsOf(source)) assert.match(spec, /^\.\/[\w-]+\.ts$/, path);
     }
   });
 });
@@ -108,7 +108,7 @@ describe('house rules', () => {
       assert.doesNotMatch(source, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, path);
     }
     for (const [path, source] of ALL) {
-      if (path === 'src/core/log.js') continue;
+      if (path === 'src/core/log.ts') continue;
       assert.doesNotMatch(source, /console\./, path);
     }
   });
@@ -118,8 +118,13 @@ describe('page', () => {
   it('preloads every browser module, so none waits for another to be parsed', () => {
     const html = readFileSync(join(ROOT, 'public/index.html'), 'utf8');
     for (const [path] of BROWSER) {
-      if (path.endsWith('/main.js')) continue; // The entry point is the module script itself.
-      assert.ok(html.includes(`<link rel="modulepreload" href="/${path.slice(7)}">`), path);
+      if (path.endsWith('/main.ts')) continue; // The entry point is the module script itself.
+      assert.ok(
+        html.includes(
+          `<link rel="modulepreload" href="/js/${path.slice(4).replace(/.ts$/, '.js')}">`,
+        ),
+        path,
+      );
     }
   });
 });

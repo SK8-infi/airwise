@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calendarLink } from '../public/js/calendar.js';
+import { calendarLink } from '../web/calendar.ts';
 
 const air = { time: '2026-11-24T08:00', timezone: 'Asia/Kolkata' };
 

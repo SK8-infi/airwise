@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { describeAir } from '../src/air/exposure.js';
-import { planIssues } from '../src/plan/checks.js';
+import { describeAir } from '../src/air/exposure.ts';
+import { planIssues } from '../src/plan/checks.ts';
 import { aiPlan, airReport } from './helpers.js';
 
 // AQI 172 now; the cleanest window is 13:00-16:00 and the fixture plan has a 13:00 step.

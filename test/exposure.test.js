@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { categoryOf, describeAir, nextDay, WHO_PM25_24H, windows } from '../src/air/exposure.js';
+import { categoryOf, describeAir, nextDay, WHO_PM25_24H, windows } from '../src/air/exposure.ts';
 import { airReport } from './helpers.js';
 
 describe('categoryOf', () => {

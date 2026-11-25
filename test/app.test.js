@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { AppError } from '../src/core/errors.js';
-import { createApp } from '../src/http/app.js';
+import { AppError } from '../src/core/errors.ts';
+import { createApp } from '../src/http/app.ts';
 import { validProfile } from './helpers.js';
 import { LIMITS, setup } from './support/app.js';
 

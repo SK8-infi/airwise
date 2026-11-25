@@ -4,8 +4,9 @@ AirWise is fast to load, cheap to run and careful with external quotas.
 
 ## In the browser
 
-- **Small first visit:** about 21 KB with Brotli across 20 files (HTML, six small stylesheets,
-  an SVG icon and 12 small ES modules), all fetched in parallel. No framework, build step, web fonts or images.
+- **Small first visit:** about 17 KB with Brotli across 20 files (HTML, six small stylesheets,
+  an SVG icon and 12 small ES modules), all fetched in parallel. The build strips types and
+  comments with Node's own type stripper; there is no bundler. No framework, build step, web fonts or images.
 - **Parallel module loading:** every module is preloaded with `modulepreload`, so the browser
   fetches them at once instead of discovering them one import at a time.
 - **Cache once, keep for a year:** asset URLs carry a version derived from the file contents,
@@ -16,7 +17,7 @@ AirWise is fast to load, cheap to run and careful with external quotas.
 
 ## On the server
 
-- **Static files from memory:** [assets.js](src/http/assets.js) reads `public/` once at start-up
+- **Static files from memory:** [assets.ts](src/http/assets.ts) reads `public/` once at start-up
   and pre-compresses each file with Brotli (maximum quality) and gzip, so serving a file costs
   no disk access and no compression work.
 - **Air data cached:** each place is looked up at most once every 30 minutes (one geocoding and

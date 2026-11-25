@@ -12,8 +12,8 @@
 JSON Schema generated from the app's Zod schema, and revises it from plain-language feedback
 ("Refine with AI"). Every Gemini plan is checked against the computed facts before it is shown, and a rejected plan is sent back with the problems named. The plan says which model wrote it. If every model is unavailable, built-in
 rules write the plan from the same live data and the page says so, so the assistant still helps
-when quotas run out. Code: [planner.js](src/plan/planner.js), [prompt.js](src/plan/prompt.js),
-[rules.js](src/plan/rules.js).
+when quotas run out. Code: [planner.ts](src/plan/planner.ts), [prompt.ts](src/plan/prompt.ts),
+[rules.ts](src/plan/rules.ts).
 
 **C2. Families and communities.** "Who is this plan for?" offers a household (up to 30 people)
 or a residents' association, school or college, workplace, or community centre or place of
@@ -21,13 +21,13 @@ worship (up to 50,000 people). For a group, Gemini writes for the organiser (a s
 for assemblies, breaks, sports or shifts; fixes for the shared building; group actions such as
 a carpool scheme or a no-burning pledge), and each swap's saving is scaled to the whole group.
 Advice is given for each vulnerable group: children, older adults, pregnancy, asthma or lung
-conditions, heart conditions and outdoor workers. Code: [schemas.js](src/plan/schemas.js),
-[impact.js](src/plan/impact.js).
+conditions, heart conditions and outdoor workers. Code: [schemas.ts](src/plan/schemas.ts),
+[impact.ts](src/plan/impact.ts).
 
 **C3. Severe winter smog and urban air pollution.** Live US AQI, PM2.5 and PM10 for the place,
 the AQI band in words, how many times above the WHO 24-hour PM2.5 guideline it is, mask advice
 for the band, and a 24-hour PM2.5 forecast as a chart and a table. Code:
-[client.js](src/air/client.js), [exposure.js](src/air/exposure.js).
+[client.ts](src/air/client.ts), [exposure.ts](src/air/exposure.ts).
 
 **C4. Low-emission daily routines.** Code finds the cleanest and dirtiest 3-hour daytime
 windows in the forecast. The routine moves errands, exercise, play and airing the home into the
@@ -72,7 +72,7 @@ one of six languages all change the plan and its figures.
 | AQI bands                  | US EPA AQI categories                                                                    |
 | WHO multiple               | WHO 2021 guideline: 15 µg/m³ PM2.5 over 24 hours                                         |
 | PM2.5 avoided per hour     | Window averages × 1 m³ of air an hour (US EPA Exposure Factors Handbook range)           |
-| Commute CO₂                | Per-km factors in [impact.js](src/plan/impact.js), each labelled published or assumption |
+| Commute CO₂                | Per-km factors in [impact.ts](src/plan/impact.ts), each labelled published or assumption |
 | Indoor smoke levels        | WHO guidance on household air pollution                                                  |
 
 ## Deliberately not done

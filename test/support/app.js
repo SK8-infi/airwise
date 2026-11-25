@@ -1,6 +1,6 @@
 /** Builds the real Hono app around a test planner, with helpers to call it like a browser. */
 
-import { createApp } from '../../src/http/app.js';
+import { createApp } from '../../src/http/app.ts';
 
 /** The production defaults from src/core/config.js. */
 export const LIMITS = { rateLimitPerMinute: 10, globalRateLimitPerMinute: 120, trustedProxies: 0 };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { rulesPlan } from '../src/plan/rules.js';
-import { PlanSchema, SWAPS } from '../src/plan/schemas.js';
+import { rulesPlan } from '../src/plan/rules.ts';
+import { PlanSchema, SWAPS } from '../src/plan/schemas.ts';
 import { airReport, validProfile } from './helpers.js';
 
 describe('rulesPlan', () => {

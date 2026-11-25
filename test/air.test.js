@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createAirClient } from '../src/air/client.js';
-import { createCache } from '../src/core/cache.js';
+import { createAirClient } from '../src/air/client.ts';
+import { createCache } from '../src/core/cache.ts';
 
 const PLACE = {
   name: 'New Delhi',

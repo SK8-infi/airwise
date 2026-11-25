@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { COMMUTE_FACTORS, impactOf } from '../src/plan/impact.js';
-import { COMMUTES, SWAPS } from '../src/plan/schemas.js';
+import { COMMUTE_FACTORS, impactOf } from '../src/plan/impact.ts';
+import { COMMUTES, SWAPS } from '../src/plan/schemas.ts';
 import { validProfile } from './helpers.js';
 
 // 12 km each way, 5 days a week: 120 km a week by petrol car (0.16 kg CO2e per km).

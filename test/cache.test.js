@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createCache } from '../src/core/cache.js';
+import { createCache } from '../src/core/cache.ts';
 
 describe('createCache', () => {
   it('returns stored values until they expire', () => {

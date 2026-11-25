@@ -45,35 +45,35 @@ are separated in code, not just in a prompt.
    Zod and cached for 30 minutes. Code works out the AQI band, the multiple of the WHO
    guideline, mask advice, the cleanest and dirtiest 3-hour daytime windows, and the PM2.5 an
    adult avoids breathing for each hour moved between them.
-2. **Impact engine** ([src/plan/impact.js](src/plan/impact.js)): for each of eleven swaps it
+2. **Impact engine** ([src/plan/impact.ts](src/plan/impact.ts)): for each of eleven swaps it
    decides whether the swap would help this household at all, then computes the CO₂ saved per
    week and year, or the change in indoor smoke, from the household's own commute distance,
    days and fuels. Every factor is labelled as a published figure or a stated assumption, and
    the arithmetic is written out. For a community group the per-person saving is scaled to the
    whole group.
-3. **Grounded generation** ([src/plan/prompt.js](src/plan/prompt.js),
-   [src/plan/planner.js](src/plan/planner.js)): Gemini receives those facts, the list of swaps
+3. **Grounded generation** ([src/plan/prompt.ts](src/plan/prompt.ts),
+   [src/plan/planner.ts](src/plan/planner.ts)): Gemini receives those facts, the list of swaps
    that would help, and the profile as escaped JSON inside data tags. It returns a plan
    constrained by a JSON Schema generated from the same Zod schema that validates it.
-4. **Checking** ([src/plan/checks.js](src/plan/checks.js)): a schema-valid plan can still be
+4. **Checking** ([src/plan/checks.ts](src/plan/checks.ts)): a schema-valid plan can still be
    wrong, so code checks it against the facts: a routine step must fall in the cleanest window,
    unhealthy air must never be called safe, and any AQI figure quoted must exist in the data.
    A rejected plan goes to the next model with a repair prompt that names each problem. User
-   text that reads like instructions to an AI is flagged ([src/plan/screen.js](src/plan/screen.js))
+   text that reads like instructions to an AI is flagged ([src/plan/screen.ts](src/plan/screen.ts))
    and the page says it was treated as data.
-5. **Finishing** ([src/plan/finalize.js](src/plan/finalize.js)): code sorts the routine, drops
+5. **Finishing** ([src/plan/finalize.ts](src/plan/finalize.ts)): code sorts the routine, drops
    any swap that would not help or repeats, and attaches the computed impacts, so every reading and impact
    figure on screen comes from code.
-6. **Resilience** ([src/plan/rules.js](src/plan/rules.js)): if every Gemini model is busy,
+6. **Resilience** ([src/plan/rules.ts](src/plan/rules.ts)): if every Gemini model is busy,
    slow or out of quota, built-in rules write the plan from the same live data, and the page
    says so.
 
-| Decision                                          | Why                                                                                                        |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Server-side Node.js with Hono, vanilla JS browser | Four runtime dependencies, no build step, a 21 KB first visit, and the API key never leaves the server     |
-| Open-Meteo for air data                           | Keyless, global and free, based on CAMS forecasts; one request per place every 30 minutes                  |
-| Gemini with a model fallback chain                | `gemini-3.1-flash-lite` first for speed, then `gemini-3.6-flash`, then `gemini-3.5-flash-lite`; then rules |
-| Plans stored only in the browser                  | Health and household details never need a database                                                         |
+| Decision                                                       | Why                                                                                                              |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| TypeScript throughout, Node.js with Hono, no browser framework | Strict types end to end, four runtime dependencies, a 17 KB first visit, and the API key never leaves the server |
+| Open-Meteo for air data                                        | Keyless, global and free, based on CAMS forecasts; one request per place every 30 minutes                        |
+| Gemini with a model fallback chain                             | `gemini-3.1-flash-lite` first for speed, then `gemini-3.6-flash`, then `gemini-3.5-flash-lite`; then rules       |
+| Plans stored only in the browser                               | Health and household details never need a database                                                               |
 
 ## How the solution works
 
@@ -94,34 +94,36 @@ are separated in code, not just in a prompt.
 
 ```mermaid
 flowchart LR
-  UI["Browser UI<br/>public/ (vanilla JS)"] -- "POST /api/plan" --> HTTP["src/http<br/>validation, security, limits"]
-  HTTP --> PL["src/plan/planner.js"]
+  UI["Browser UI<br/>web/ (TypeScript)"] -- "POST /api/plan" --> HTTP["src/http<br/>validation, security, limits"]
+  HTTP --> PL["src/plan/planner.ts"]
   PL --> AIR["src/air<br/>Open-Meteo client, exposure maths"]
   AIR -- "geocode + AQI forecast" --> OM["Open-Meteo (CAMS)"]
   PL -- "grounded prompt, JSON Schema" --> G["Google Gemini"]
-  PL -. "every model failed" .-> R["src/plan/rules.js"]
-  PL --> F["src/plan/finalize.js + impact.js<br/>computed impacts"]
+  PL -. "every model failed" .-> R["src/plan/rules.ts"]
+  PL --> F["src/plan/finalize.ts + impact.ts<br/>computed impacts"]
   F --> UI
 ```
 
 **Layers** (enforced by [test/conventions.test.js](test/conventions.test.js)): `src/core`
-(config, errors, log, cache) ← `src/air` ← `src/plan` ← `src/http` ← `src/compose.js`, the only
-module that wires them together. The browser modules in `public/js` never import server code.
+(config, errors, log, cache) ← `src/air` ← `src/plan` ← `src/http` ← `src/compose.ts`, the only
+module that wires them together. The browser modules in `web/` share only types with the server, never code.
 
 ```text
 src/
-  compose.js          composition root: config, Gemini and air clients, planner, HTTP app
-  server.js           long-running server with slowloris timeouts and graceful shutdown
-  core/               config.js, errors.js, log.js, cache.js
-  air/                client.js (Open-Meteo), exposure.js (AQI bands, WHO, windows, dose)
-  plan/               schemas.js, impact.js, prompt.js, planner.js, gemini.js, checks.js,
-                      screen.js, finalize.js, rules.js, rules-text.js
-  http/               app.js (routes, headers, validation), assets.js, rate-limit.js
-api/index.js          Vercel function: the same app, for serverless hosting
+src/                  the server, in TypeScript
+  compose.ts          composition root: config, Gemini and air clients, planner, HTTP app
+  server.ts           long-running server with slowloris timeouts and graceful shutdown
+  vercel.ts           the same app as a Vercel function (api/index.js re-exports the build)
+  core/               config.ts, errors.ts, log.ts, cache.ts
+  air/                client.ts (Open-Meteo), exposure.ts (AQI bands, WHO, windows, dose)
+  plan/               schemas.ts, impact.ts, prompt.ts, planner.ts, gemini.ts, checks.ts,
+                      screen.ts, finalize.ts, rules.ts, rules-text.ts
+  http/               app.ts (routes, headers, validation), assets.ts, rate-limit.ts
+web/                  the browser, in TypeScript: main, app, state, form, api, storage, shape,
+                      dom, render, render-items, render-air, calendar
+scripts/build.js      strips types with Node's own stripper: src/ → dist/, web/ → public/js/
 public/               index.html, favicon.svg, .well-known/security.txt
   css/                tokens, base, form, air, lists, modes (cascade order, each under 300 lines)
-  js/                 main, app, state, form, api, storage, shape, dom, render, render-items,
-                      render-air, calendar
 test/                 one suite per module, plus UI, accessibility, contrast, conventions, eval
 ```
 
@@ -130,17 +132,17 @@ test/                 one suite per module, plus UI, accessibility, contrast, co
 Each phrase of the brief, what AirWise does about it, and where to see it. More detail:
 [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md).
 
-| Ref | Brief phrase                     | What AirWise does                                                                                                                | In the UI                                | Code                                                                     | Tests                                                                                       |
-| --- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| C1  | GenAI-powered assistant          | Gemini writes a schema-constrained plan from computed facts, refines it from feedback, falls back to rules                       | Plan headline, summary, "Refine with AI" | [planner.js](src/plan/planner.js), [prompt.js](src/plan/prompt.js)       | [planner](test/planner.test.js), [prompt](test/prompt.test.js), [eval](test/gemini.eval.js) |
-| C2  | families and communities         | A household (up to 30) or a residents' association, school, workplace or community centre (up to 50,000), with group-wide impact | "Who is this plan for?"                  | [schemas.js](src/plan/schemas.js), [impact.js](src/plan/impact.js)       | [schemas](test/schemas.test.js), [impact](test/impact.test.js)                              |
-| C3  | severe winter smog and pollution | Live US AQI, PM2.5 and PM10, WHO multiple, mask advice, 24-hour forecast                                                         | "Air right now" and "Next 24 hours"      | [client.js](src/air/client.js), [exposure.js](src/air/exposure.js)       | [air](test/air.test.js), [exposure](test/exposure.test.js)                                  |
-| C4  | low-emission daily routines      | A timed routine around the cleanest 3-hour window, with calendar reminders                                                       | "Your low-exposure routine"              | [exposure.js](src/air/exposure.js), [calendar.js](public/js/calendar.js) | [exposure](test/exposure.test.js), [calendar](test/calendar.test.js)                        |
-| C5  | indoor air quality hacks         | 3–6 fixes with cost and effort, shaped by fuel, heating and purifier                                                             | "Indoor air fixes"                       | [prompt.js](src/plan/prompt.js), [rules.js](src/plan/rules.js)           | [rules](test/rules.test.js), [ui](test/ui-plan.test.js)                                     |
-| C6  | sustainable alternatives         | Eleven swaps (transport, cooking, heating, burning); code drops any that would not help                                          | "Sustainable swaps"                      | [impact.js](src/plan/impact.js), [finalize.js](src/plan/finalize.js)     | [impact](test/impact.test.js), [plan](test/plan.test.js)                                    |
-| C7  | tailored to their location       | Geocoding plus live readings for those coordinates, in the place's time zone                                                     | Place name and reading time              | [client.js](src/air/client.js)                                           | [air](test/air.test.js)                                                                     |
-| C8  | tailored to their lifestyle      | Commute, distance, days, fuels, purifier, vulnerable groups, notes and language all change the plan                              | The form                                 | [prompt.js](src/plan/prompt.js), [impact.js](src/plan/impact.js)         | [prompt](test/prompt.test.js), [impact](test/impact.test.js)                                |
-| C9  | clearly explaining the impact    | CO₂ per week and year, indoor smoke before and after, % and µg of PM2.5 avoided; working and sources shown                       | Swap impacts, "How this was worked out"  | [impact.js](src/plan/impact.js), [exposure.js](src/air/exposure.js)      | [impact](test/impact.test.js), [ui](test/ui-plan.test.js)                                   |
+| Ref | Brief phrase                     | What AirWise does                                                                                                                | In the UI                                | Code                                                                 | Tests                                                                                       |
+| --- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| C1  | GenAI-powered assistant          | Gemini writes a schema-constrained plan from computed facts, refines it from feedback, falls back to rules                       | Plan headline, summary, "Refine with AI" | [planner.ts](src/plan/planner.ts), [prompt.ts](src/plan/prompt.ts)   | [planner](test/planner.test.js), [prompt](test/prompt.test.js), [eval](test/gemini.eval.js) |
+| C2  | families and communities         | A household (up to 30) or a residents' association, school, workplace or community centre (up to 50,000), with group-wide impact | "Who is this plan for?"                  | [schemas.ts](src/plan/schemas.ts), [impact.ts](src/plan/impact.ts)   | [schemas](test/schemas.test.js), [impact](test/impact.test.js)                              |
+| C3  | severe winter smog and pollution | Live US AQI, PM2.5 and PM10, WHO multiple, mask advice, 24-hour forecast                                                         | "Air right now" and "Next 24 hours"      | [client.ts](src/air/client.ts), [exposure.ts](src/air/exposure.ts)   | [air](test/air.test.js), [exposure](test/exposure.test.js)                                  |
+| C4  | low-emission daily routines      | A timed routine around the cleanest 3-hour window, with calendar reminders                                                       | "Your low-exposure routine"              | [exposure.ts](src/air/exposure.ts), [calendar.ts](web/calendar.ts)   | [exposure](test/exposure.test.js), [calendar](test/calendar.test.js)                        |
+| C5  | indoor air quality hacks         | 3–6 fixes with cost and effort, shaped by fuel, heating and purifier                                                             | "Indoor air fixes"                       | [prompt.ts](src/plan/prompt.ts), [rules.ts](src/plan/rules.ts)       | [rules](test/rules.test.js), [ui](test/ui-plan.test.js)                                     |
+| C6  | sustainable alternatives         | Eleven swaps (transport, cooking, heating, burning); code drops any that would not help                                          | "Sustainable swaps"                      | [impact.ts](src/plan/impact.ts), [finalize.ts](src/plan/finalize.ts) | [impact](test/impact.test.js), [plan](test/plan.test.js)                                    |
+| C7  | tailored to their location       | Geocoding plus live readings for those coordinates, in the place's time zone                                                     | Place name and reading time              | [client.ts](src/air/client.ts)                                       | [air](test/air.test.js)                                                                     |
+| C8  | tailored to their lifestyle      | Commute, distance, days, fuels, purifier, vulnerable groups, notes and language all change the plan                              | The form                                 | [prompt.ts](src/plan/prompt.ts), [impact.ts](src/plan/impact.ts)     | [prompt](test/prompt.test.js), [impact](test/impact.test.js)                                |
+| C9  | clearly explaining the impact    | CO₂ per week and year, indoor smoke before and after, % and µg of PM2.5 avoided; working and sources shown                       | Swap impacts, "How this was worked out"  | [impact.ts](src/plan/impact.ts), [exposure.ts](src/air/exposure.ts)  | [impact](test/impact.test.js), [ui](test/ui-plan.test.js)                                   |
 
 Measured live for New Delhi: AQI 172 ("Unhealthy"), PM2.5 4.1× the WHO guideline. The cleanest
 window was 13:00–16:00 and the dirtiest 19:00–22:00, a 56% cut. For a 12 km petrol-car commute,
@@ -149,14 +151,14 @@ replacing a kerosene heater takes indoor smoke from high to none.
 
 ## Evaluation criteria
 
-| Criterion         | In short                                                                                                                                         | Details                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| Code quality      | Layered modules with tested import rules, strict type checking, functions of at most 30 lines and 3 parameters, SonarJS 0 issues, 0% duplication | [CODE_QUALITY.md](CODE_QUALITY.md)           |
-| Security          | Key as a mounted secret, strict CSP with Trusted Types, Zod at every boundary, injection-safe prompts, rate and spend limits                     | [SECURITY.md](SECURITY.md)                   |
-| Efficiency        | Pre-compressed in-memory assets, immutable caching, 21 KB first visit, cached air and plans, fallback instead of retries                         | [EFFICIENCY.md](EFFICIENCY.md)               |
-| Testing           | 180 tests at 100% line, branch and function coverage, axe AAA, contrast arithmetic, conventions, live Gemini eval                                | [TESTING.md](TESTING.md)                     |
-| Accessibility     | WCAG 2.2 AAA where applicable: 7:1 text contrast in both schemes, keyboard, 44 px targets, reflow at 320 px, no colour-only info                 | [ACCESSIBILITY.md](ACCESSIBILITY.md)         |
-| Problem alignment | Every phrase of the brief mapped to a feature, its code and its tests                                                                            | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |
+| Criterion         | In short                                                                                                                                                 | Details                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Code quality      | Strict TypeScript throughout, layered modules with tested import rules, functions of at most 30 lines and 3 parameters, SonarJS 0 issues, 0% duplication | [CODE_QUALITY.md](CODE_QUALITY.md)           |
+| Security          | Key as a mounted secret, strict CSP with Trusted Types, Zod at every boundary, injection-safe prompts, rate and spend limits                             | [SECURITY.md](SECURITY.md)                   |
+| Efficiency        | Pre-compressed in-memory assets, immutable caching, 17 KB first visit, cached air and plans, fallback instead of retries                                 | [EFFICIENCY.md](EFFICIENCY.md)               |
+| Testing           | 180 tests at 100% line, branch and function coverage, axe AAA, contrast arithmetic, conventions, live Gemini eval                                        | [TESTING.md](TESTING.md)                     |
+| Accessibility     | WCAG 2.2 AAA where applicable: 7:1 text contrast in both schemes, keyboard, 44 px targets, reflow at 320 px, no colour-only info                         | [ACCESSIBILITY.md](ACCESSIBILITY.md)         |
+| Problem alignment | Every phrase of the brief mapped to a feature, its code and its tests                                                                                    | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |
 
 ## Assumptions made
 
@@ -177,7 +179,7 @@ replacing a kerosene heater takes indoor smoke from high to none.
 
 ## Run it locally
 
-Requires Node.js 22.12 or later and a [Gemini API key](https://aistudio.google.com/apikey). The
+Requires Node.js 22.13 or later and a [Gemini API key](https://aistudio.google.com/apikey). The
 air-quality API needs no key.
 
 ```bash
@@ -186,15 +188,16 @@ cp .env.example .env    # then set GEMINI_API_KEY
 npm run dev             # http://localhost:8080
 ```
 
-| Script              | Purpose                                                                |
-| ------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`       | Start with auto-reload, loading `.env`                                 |
-| `npm start`         | Start in production mode                                               |
-| `npm test`          | Run all tests; fails unless every line, branch and function is covered |
-| `npm run lint`      | Biome lint and format check (`npm run format` applies fixes)           |
-| `npm run typecheck` | Strict TypeScript check of the JSDoc-typed JavaScript                  |
-| `npm run eval`      | Live evaluation with real Gemini and air data (needs `GEMINI_API_KEY`) |
-| `npm run check`     | Lint, type check and tests, as CI runs them                            |
+| Script              | Purpose                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`       | Build the browser code, then run the TypeScript server with auto-reload, loading `.env`                      |
+| `npm run build`     | Strip types: `src/` → `dist/` (server), `web/` → `public/js/` (browser)                                      |
+| `npm start`         | Start the built server in production mode                                                                    |
+| `npm test`          | Build, then run all tests on the TypeScript sources; fails unless every line, branch and function is covered |
+| `npm run lint`      | Biome lint and format check (`npm run format` applies fixes)                                                 |
+| `npm run typecheck` | Strict TypeScript check of the server and browser code                                                       |
+| `npm run eval`      | Live evaluation with real Gemini and air data (needs `GEMINI_API_KEY`)                                       |
+| `npm run check`     | Lint, type check and tests, as CI runs them                                                                  |
 
 | Variable                       | Default                                                        | Purpose                                                                                                                |
 | ------------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

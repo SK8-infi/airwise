@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { readSaved, writeSaved } from '../public/js/storage.js';
+import { readSaved, writeSaved } from '../web/storage.ts';
 import { savedPlan } from './support/page.js';
 
 const KEY = 'airwise.plan.v1';

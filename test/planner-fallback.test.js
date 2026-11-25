@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ApiError } from '@google/genai';
-import { createPlanner } from '../src/plan/planner.js';
-import { rulesPlan } from '../src/plan/rules.js';
+import { createPlanner } from '../src/plan/planner.ts';
+import { rulesPlan } from '../src/plan/rules.ts';
 import { aiPlan, fakeAi, fakeAir, validProfile } from './helpers.js';
 import { appError, planner, request } from './support/planner.js';
 

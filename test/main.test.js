@@ -35,7 +35,7 @@ describe('client entrypoint (main.js)', () => {
       fetch: mock.fn(),
     });
 
-    await import('../public/js/main.js');
+    await import('../web/main.ts');
 
     const form = window.document.getElementById('plan-form');
     form.requestSubmit();

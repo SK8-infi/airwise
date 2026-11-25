@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { finalizePlan } from '../src/plan/finalize.js';
+import { finalizePlan } from '../src/plan/finalize.ts';
 import { aiPlan, airReport, validProfile } from './helpers.js';
 
 describe('finalizePlan', () => {

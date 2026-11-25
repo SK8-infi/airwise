@@ -8,8 +8,8 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, mock } from 'node:test';
 import axe from 'axe-core';
 import { JSDOM, VirtualConsole } from 'jsdom';
-import { initApp } from '../../public/js/app.js';
-import { finalizePlan } from '../../src/plan/finalize.js';
+import { finalizePlan } from '../../src/plan/finalize.ts';
+import { initApp } from '../../web/app.ts';
 import { aiPlan, airReport, validProfile } from '../helpers.js';
 
 const HTML = await readFile(new URL('../../public/index.html', import.meta.url), 'utf8');

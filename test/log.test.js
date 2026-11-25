@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createLogger, log } from '../src/core/log.js';
+import { createLogger, log } from '../src/core/log.ts';
 
 describe('log', () => {
   it('writes errors to stderr and everything else to stdout, as JSON lines', (t) => {

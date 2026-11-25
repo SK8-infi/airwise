@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ApiError, HarmBlockThreshold, HarmCategory, ThinkingLevel } from '@google/genai';
-import { SYSTEM_INSTRUCTION } from '../src/plan/prompt.js';
-import { PLAN_JSON_SCHEMA } from '../src/plan/schemas.js';
+import { SYSTEM_INSTRUCTION } from '../src/plan/prompt.ts';
+import { PLAN_JSON_SCHEMA } from '../src/plan/schemas.ts';
 import { aiPlan, fakeAi, fakeAir } from './helpers.js';
 import { appError, planner, request } from './support/planner.js';
 

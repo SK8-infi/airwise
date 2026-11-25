@@ -1,6 +1,6 @@
 /** Builds a planner around test doubles, and matches the errors it throws. */
 
-import { createPlanner } from '../../src/plan/planner.js';
+import { createPlanner } from '../../src/plan/planner.ts';
 import { fakeAir, validProfile } from '../helpers.js';
 
 /** A plan request for a valid profile, with optional overrides. */

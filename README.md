@@ -1,6 +1,6 @@
 # 🌬️ AirWise: a clean-air assistant for smoggy winters
 
-**Live demo:** <https://airwise.greenmeadow-4e76982d.centralindia.azurecontainerapps.io>
+**Live demo:** <https://airwise-alpha.vercel.app>
 
 ![Tests](https://img.shields.io/badge/tests-176%20passing-1a7f37)
 ![Coverage](https://img.shields.io/badge/coverage-100%25%20lines%2C%20branches%2C%20functions-1a7f37)

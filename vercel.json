@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "node -e \"require('node:fs').mkdirSync('vercel-static', { recursive: true })\"",
+  "buildCommand": "node -e \"const fs = require('node:fs'); fs.mkdirSync('vercel-static', { recursive: true }); fs.writeFileSync('vercel-static/vercel-build.txt', 'Every AirWise page is served by api/index.js.')\"",
   "outputDirectory": "vercel-static",
   "functions": {
     "api/index.js": { "includeFiles": "public/{**,.well-known/**}", "maxDuration": 120 }

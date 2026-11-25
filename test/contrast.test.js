@@ -1,5 +1,5 @@
 /**
- * Checks the colour tokens in styles.css arithmetically, in both colour schemes. jsdom cannot
+ * Checks the colour tokens in public/css/tokens.css arithmetically, in both colour schemes. jsdom cannot
  * render, so axe cannot measure contrast there; this test covers it for every token pair the
  * interface uses. Text needs 7:1 (WCAG 1.4.6, AAA); control edges, focus rings and the AQI
  * bars need 3:1 against their background (WCAG 1.4.11).
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-const CSS = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+const CSS = readFileSync(new URL('../public/css/tokens.css', import.meta.url), 'utf8');
 const BANDS = ['good', 'moderate', 'sensitive', 'unhealthy', 'very', 'hazardous'];
 
 /** The hex colour tokens declared in the first `:root` block after `from`. */

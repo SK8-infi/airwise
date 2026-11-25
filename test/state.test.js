@@ -12,7 +12,7 @@ import { finalizePlan } from '../src/plan/finalize.js';
 import { aiPlan, airReport, validProfile } from './helpers.js';
 
 const profile = validProfile();
-const plan = finalizePlan(aiPlan(), profile, airReport());
+const plan = finalizePlan(aiPlan(), { profile, report: airReport(), author: 'gemini-test' });
 const firstStep = stepKey(plan.routine[0] ?? { time: '', activity: '' });
 const saved = {
   profile,
@@ -65,11 +65,12 @@ describe('undo', () => {
 
 describe('setProgress', () => {
   it('adds and removes marks without changing the original', () => {
-    const more = setProgress(saved, 'applied', 'Wet-mop floors', true);
+    const more = setProgress(saved, { list: 'applied', value: 'Wet-mop floors', checked: true });
     assert.deepEqual(more.applied, ['Seal window gaps', 'Wet-mop floors']);
-    assert.deepEqual(setProgress(more, 'applied', 'Seal window gaps', false).applied, [
-      'Wet-mop floors',
-    ]);
+    assert.deepEqual(
+      setProgress(more, { list: 'applied', value: 'Seal window gaps', checked: false }).applied,
+      ['Wet-mop floors'],
+    );
     assert.deepEqual(saved.applied, ['Seal window gaps'], 'the input is not mutated');
   });
 });

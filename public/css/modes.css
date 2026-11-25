@@ -1,0 +1,49 @@
+/* Last, so they win: forced-colours support and the print layout. */
+
+@media (forced-colors: active) {
+  input[type="radio"]::before,
+  input[type="checkbox"]::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .option:has(:checked) {
+    outline: 3px solid Highlight;
+  }
+
+  .scale,
+  .bar::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+@media print {
+  .sky,
+  .site-footer,
+  .skip-link,
+  #planner,
+  #empty-state,
+  #refine,
+  nav,
+  .actions,
+  .reminder,
+  details {
+    display: none;
+  }
+
+  body {
+    background: none;
+  }
+
+  .dashboard,
+  #results:not([hidden]) {
+    display: block;
+  }
+
+  .card {
+    margin-block-end: 1rem;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

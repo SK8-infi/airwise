@@ -69,44 +69,62 @@ const asData = (value) =>
 const dayOf = (window, now) => (window.day === now.slice(0, 10) ? 'today' : 'tomorrow');
 
 /**
+ * The live air facts the model must build on, stated so it never has to guess them.
+ * @param {import('../air/exposure.js').AirSummary} air
+ * @returns {string[]}
+ */
+function airFacts(air) {
+  const { windows } = air;
+  const now = [
+    `Place: ${air.place}. Local time now: ${air.time.replace('T', ' ')}.`,
+    `Air now: US AQI ${air.aqi} (${air.category.label}), PM2.5 ${air.pm25} µg/m³, ` +
+      `${air.whoMultiple} times the WHO 24-hour guideline.`,
+  ];
+  if (!windows) return [...now, 'No hourly forecast is available, so keep outdoor time short.'];
+  const { cleanest, dirtiest, ugPerHour } = windows;
+  return [
+    ...now,
+    `Cleanest window in the next 24 hours: ${cleanest.from}-${cleanest.to} ` +
+      `${dayOf(cleanest, air.time)} (PM2.5 about ${cleanest.pm25}). Dirtiest: ` +
+      `${dirtiest.from}-${dirtiest.to} ${dayOf(dirtiest, air.time)} (about ${dirtiest.pm25}). ` +
+      `Each hour outdoors in the cleanest window instead of the dirtiest means about ` +
+      `${ugPerHour} µg less PM2.5 breathed in.`,
+  ];
+}
+
+/**
+ * The closing sections: the current plan and feedback when refining, or the request for a
+ * new plan.
+ * @param {import('./schemas.js').PlanRequest['refine']} refine
+ * @returns {string[]}
+ */
+const task = (refine) =>
+  refine
+    ? [
+        `<current_plan>\n${asData(refine.plan)}\n</current_plan>`,
+        `<feedback>\n${asData(refine.feedback)}\n</feedback>`,
+        'Revise the current plan to address the feedback, keeping everything that still works.',
+      ]
+    : ['Create the plan.'];
+
+/**
  * Builds the user prompt. Facts the model must not guess (the air category, how far above
  * the WHO guideline it is, the cleanest hours, which swaps would help) are computed here.
  * @param {import('./schemas.js').PlanRequest} request
  * @param {import('../air/client.js').AirReport} report
  */
 export function buildPrompt({ profile, refine }, report) {
-  const air = describeAir(report);
   const { language, audience, people } = profile;
   // The place, audience and language are stated above; JSON.stringify drops undefined keys.
   const details = { ...profile, location: undefined, language: undefined, audience: undefined };
   const who = AUDIENCE_NAMES[/** @type {keyof typeof AUDIENCE_NAMES} */ (audience)];
   const allowed = SWAPS.filter((swap) => impactOf(swap, profile));
-  const sections = [
+  return [
     `Plan for ${who} of ${people} ${people === 1 ? 'person' : 'people'}.`,
-    `Place: ${air.place}. Local time now: ${air.time.replace('T', ' ')}.`,
-    `Air now: US AQI ${air.aqi} (${air.category.label}), PM2.5 ${air.pm25} µg/m³, ` +
-      `${air.whoMultiple} times the WHO 24-hour guideline.`,
-    air.windows
-      ? `Cleanest window in the next 24 hours: ${air.windows.cleanest.from}-` +
-        `${air.windows.cleanest.to} ${dayOf(air.windows.cleanest, air.time)} (PM2.5 about ` +
-        `${air.windows.cleanest.pm25}). Dirtiest: ${air.windows.dirtiest.from}-` +
-        `${air.windows.dirtiest.to} ${dayOf(air.windows.dirtiest, air.time)} (about ` +
-        `${air.windows.dirtiest.pm25}). Each hour outdoors in ` +
-        `the cleanest window instead of the dirtiest means about ${air.windows.ugPerHour} µg ` +
-        'less PM2.5 breathed in.'
-      : 'No hourly forecast is available, so keep outdoor time short.',
+    ...airFacts(describeAir(report)),
     `Allowed swaps: ${allowed.join(', ')}.`,
     `Write all text in ${LANGUAGES[language]}.`,
     `<profile>\n${asData(details)}\n</profile>`,
-  ];
-  if (refine) {
-    sections.push(
-      `<current_plan>\n${asData(refine.plan)}\n</current_plan>`,
-      `<feedback>\n${asData(refine.feedback)}\n</feedback>`,
-      'Revise the current plan to address the feedback, keeping everything that still works.',
-    );
-  } else {
-    sections.push('Create the plan.');
-  }
-  return sections.join('\n\n');
+    ...task(refine),
+  ].join('\n\n');
 }

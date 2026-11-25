@@ -4,8 +4,8 @@ AirWise is fast to load, cheap to run and careful with external quotas.
 
 ## In the browser
 
-- **Small first visit:** about 19 KB with Brotli across 14 files (HTML, CSS, an SVG icon and
-  11 small ES modules). No framework, build step, web fonts or images.
+- **Small first visit:** about 21 KB with Brotli across 20 files (HTML, six small stylesheets,
+  an SVG icon and 12 small ES modules), all fetched in parallel. No framework, build step, web fonts or images.
 - **Parallel module loading:** every module is preloaded with `modulepreload`, so the browser
   fetches them at once instead of discovering them one import at a time.
 - **Cache once, keep for a year:** asset URLs carry a version derived from the file contents,

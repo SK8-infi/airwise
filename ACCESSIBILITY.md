@@ -9,7 +9,7 @@ or sign-in, so the criteria for those do not apply.
   `index.html` before a plan exists, after a Gemini plan renders, and on a rule-written
   community plan ([ui.test.js](test/ui.test.js)): 0 violations.
 - **Contrast arithmetic:** jsdom cannot render, so [contrast.test.js](test/contrast.test.js)
-  reads the colour tokens from [styles.css](public/styles.css) and computes WCAG contrast for
+  reads the colour tokens from [tokens.css](public/css/tokens.css) and computes WCAG contrast for
   every pair the interface uses, in light and dark schemes.
 - **Real browser:** axe AAA in a Chromium browser in light and dark schemes, from 320 px to
   1280 px wide, with no sideways scrolling, including on the deployed site.

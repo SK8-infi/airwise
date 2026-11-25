@@ -4,7 +4,11 @@ import { finalizePlan } from '../src/plan/finalize.js';
 import { aiPlan, airReport, validProfile } from './helpers.js';
 
 describe('finalizePlan', () => {
-  const plan = finalizePlan(aiPlan(), validProfile(), airReport(), 'gemini-test');
+  const plan = finalizePlan(aiPlan(), {
+    profile: validProfile(),
+    report: airReport(),
+    author: 'gemini-test',
+  });
 
   it('orders the routine by time of day', () => {
     assert.deepEqual(
@@ -27,7 +31,11 @@ describe('finalizePlan', () => {
   it('drops a swap that repeats an earlier one', () => {
     const repeated = aiPlan();
     repeated.swaps.push({ ...repeated.swaps[0] });
-    assert.equal(finalizePlan(repeated, validProfile(), airReport(), 'rules').swaps.length, 2);
+    assert.equal(
+      finalizePlan(repeated, { profile: validProfile(), report: airReport(), author: 'rules' })
+        .swaps.length,
+      2,
+    );
   });
 
   it('adds the live air summary', () => {

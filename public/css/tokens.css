@@ -1,0 +1,89 @@
+/*
+ * AirWise: a calm "clear sky" design. Misty blue-grey sky, white cards, a deep-blue primary
+ * and an air-quality colour scale that always comes with a text label. Every text colour keeps
+ * at least 7:1 contrast and every control edge at least 3:1, in light and dark schemes.
+ */
+
+:root {
+  --sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --sky-top: #cfdde6;
+  --page: #eef3f6;
+  --card: #ffffff;
+  --ink: #0f1f2b;
+  --muted: #314250;
+  --line: #d6e0e6;
+  --control: #5d6f7b;
+  --primary: #0b4f8a;
+  --primary-hover: #083e6d;
+  --primary-ink: #ffffff;
+  --primary-soft: #dbe9f6;
+  --danger: #8f1414;
+  --danger-soft: #fbe3e3;
+  --focus: #1d4ed8;
+  --shadow: 0 1px 2px rgb(15 31 43 / 6%), 0 10px 28px -14px rgb(15 31 43 / 22%);
+  --radius: 1rem;
+
+  /* Air-quality bands: a tint for surfaces and a strong edge colour. */
+  --good-bg: #dcf3e3;
+  --good-edge: #1a7f37;
+  --moderate-bg: #faf0c4;
+  --moderate-edge: #8a6d00;
+  --sensitive-bg: #fde2c8;
+  --sensitive-edge: #b45309;
+  --unhealthy-bg: #fbd5d5;
+  --unhealthy-edge: #b91c1c;
+  --very-bg: #ecdaf6;
+  --very-edge: #7e22ce;
+  --hazardous-bg: #ecd3d8;
+  --hazardous-edge: #7f1d1d;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sky-top: #16283a;
+    --page: #0b141b;
+    --card: #13202a;
+    --ink: #e8f1f5;
+    --muted: #c3d1da;
+    --line: #2a3a46;
+    --control: #8597a3;
+    --primary: #7cc4ff;
+    --primary-hover: #a9d8ff;
+    --primary-ink: #08131c;
+    --primary-soft: #143049;
+    --danger: #ffc2c2;
+    --danger-soft: #4a1a1f;
+    --focus: #ffd166;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 14px 34px -16px rgb(0 0 0 / 65%);
+
+    --good-bg: #12321f;
+    --good-edge: #4ade80;
+    --moderate-bg: #3a3110;
+    --moderate-edge: #facc15;
+    --sensitive-bg: #40250f;
+    --sensitive-edge: #fb923c;
+    --unhealthy-bg: #431616;
+    --unhealthy-edge: #f87171;
+    --very-bg: #2f1a3d;
+    --very-edge: #c084fc;
+    --hazardous-bg: #3a1219;
+    --hazardous-edge: #fb7185;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: var(--ink);
+    --line: var(--control);
+    --control: var(--ink);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

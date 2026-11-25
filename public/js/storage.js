@@ -13,7 +13,7 @@ const STORAGE_ITEM = 'airwise.plan.v1';
 export function readSaved() {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_ITEM) ?? 'null');
-    if (isSavedPlan(value)) return { ...value, done: value.done ?? [] };
+    if (isSavedPlan(value)) return value;
     if (value !== null) localStorage.removeItem(STORAGE_ITEM);
     return null;
   } catch {

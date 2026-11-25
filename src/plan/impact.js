@@ -90,13 +90,14 @@ const factorOf = (key) => /** @type {Factor} */ (COMMUTE_FACTORS[key]);
 
 /**
  * A CO2 saving for one person, scaled to the whole group when the plan is for a community.
- * @param {number} perPersonWeek kilograms saved per person per week
- * @param {string} working how the per-person figure was worked out
- * @param {string[]} sources where each factor comes from
+ * @param {object} saving
+ * @param {number} saving.perPersonWeek kilograms saved per person per week
+ * @param {string} saving.working how the per-person figure was worked out
+ * @param {string[]} saving.sources where each factor comes from
  * @param {number} people 1 for a household, otherwise the group's size
  * @returns {Impact}
  */
-function co2(perPersonWeek, working, sources, people) {
+function co2({ perPersonWeek, working, sources }, people) {
   const kgPerWeek = oneDecimal(perPersonWeek * people);
   const scaled =
     people > 1 ? `, × ${NUMBER.format(people)} people = ${NUMBER.format(kgPerWeek)} kg a week` : '';
@@ -138,17 +139,19 @@ function commuteImpact(swap, { commute, commuteKm, commuteDays, audience, people
     const to = factorOf(target);
     const saved = commuteKm * 2 * commuteDays * (from.kg - to.kg);
     const working = `${trips} × ${commuteDays} days × (${from.kg} ${from.label} − ${to.kg} ${to.label}) kg/km`;
-    return saved > 0 ? co2(saved, working, [from.source, to.source], group) : null;
+    const sources = [from.source, to.source];
+    return saved > 0 ? co2({ perPersonWeek: saved, working, sources }, group) : null;
   }
   if (swap === 'commute_carpool') {
     if (!CARS.has(commute) || commuteKm * commuteDays === 0) return null;
     const working = `${trips} × ${commuteDays} days × ${from.kg} kg/km ÷ 2`;
     const saved = commuteKm * 2 * commuteDays * from.kg * 0.5;
-    return co2(saved, working, [from.source, CARPOOL_SOURCE], group);
+    return co2({ perPersonWeek: saved, working, sources: [from.source, CARPOOL_SOURCE] }, group);
   }
   // A remote day saves one day's two trips.
   if (commuteDays === 0 || commuteKm * from.kg === 0) return null;
-  return co2(commuteKm * 2 * from.kg, `${trips} × ${from.kg} kg/km`, [from.source], group);
+  const working = `${trips} × ${from.kg} kg/km`;
+  return co2({ perPersonWeek: commuteKm * 2 * from.kg, working, sources: [from.source] }, group);
 }
 
 /**

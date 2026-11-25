@@ -2,7 +2,7 @@
 
 **Live demo:** <https://airwise-alpha.vercel.app>
 
-![Tests](https://img.shields.io/badge/tests-176%20passing-1a7f37)
+![Tests](https://img.shields.io/badge/tests-180%20passing-1a7f37)
 ![Coverage](https://img.shields.io/badge/coverage-100%25%20lines%2C%20branches%2C%20functions-1a7f37)
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AAA-0b4f8a)
 ![SonarJS](https://img.shields.io/badge/SonarJS-0%20issues-1a7f37)
@@ -70,7 +70,7 @@ are separated in code, not just in a prompt.
 
 | Decision                                          | Why                                                                                                        |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Server-side Node.js with Hono, vanilla JS browser | Four runtime dependencies, no build step, a 19 KB first visit, and the API key never leaves the server     |
+| Server-side Node.js with Hono, vanilla JS browser | Four runtime dependencies, no build step, a 21 KB first visit, and the API key never leaves the server     |
 | Open-Meteo for air data                           | Keyless, global and free, based on CAMS forecasts; one request per place every 30 minutes                  |
 | Gemini with a model fallback chain                | `gemini-3.1-flash-lite` first for speed, then `gemini-3.6-flash`, then `gemini-3.5-flash-lite`; then rules |
 | Plans stored only in the browser                  | Health and household details never need a database                                                         |
@@ -114,12 +114,14 @@ src/
   server.js           long-running server with slowloris timeouts and graceful shutdown
   core/               config.js, errors.js, log.js, cache.js
   air/                client.js (Open-Meteo), exposure.js (AQI bands, WHO, windows, dose)
-  plan/               schemas.js, impact.js, prompt.js, planner.js, checks.js, screen.js,
-                      finalize.js, rules.js
+  plan/               schemas.js, impact.js, prompt.js, planner.js, gemini.js, checks.js,
+                      screen.js, finalize.js, rules.js, rules-text.js
   http/               app.js (routes, headers, validation), assets.js, rate-limit.js
 api/index.js          Vercel function: the same app, for serverless hosting
-public/               index.html, styles.css, favicon.svg, .well-known/security.txt
-  js/                 main, app, state, form, api, storage, shape, dom, render, render-air, calendar
+public/               index.html, favicon.svg, .well-known/security.txt
+  css/                tokens, base, form, air, lists, modes (cascade order, each under 300 lines)
+  js/                 main, app, state, form, api, storage, shape, dom, render, render-items,
+                      render-air, calendar
 test/                 one suite per module, plus UI, accessibility, contrast, conventions, eval
 ```
 
@@ -147,14 +149,14 @@ replacing a kerosene heater takes indoor smoke from high to none.
 
 ## Evaluation criteria
 
-| Criterion         | In short                                                                                                                         | Details                                      |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Code quality      | Layered modules with tested import rules, strict type checking, 50-line function limit, SonarJS 0 issues, 0% duplication         | [CODE_QUALITY.md](CODE_QUALITY.md)           |
-| Security          | Key as a mounted secret, strict CSP with Trusted Types, Zod at every boundary, injection-safe prompts, rate and spend limits     | [SECURITY.md](SECURITY.md)                   |
-| Efficiency        | Pre-compressed in-memory assets, immutable caching, 19 KB first visit, cached air and plans, fallback instead of retries         | [EFFICIENCY.md](EFFICIENCY.md)               |
-| Testing           | 176 tests at 100% line, branch and function coverage, axe AAA, contrast arithmetic, conventions, live Gemini eval                | [TESTING.md](TESTING.md)                     |
-| Accessibility     | WCAG 2.2 AAA where applicable: 7:1 text contrast in both schemes, keyboard, 44 px targets, reflow at 320 px, no colour-only info | [ACCESSIBILITY.md](ACCESSIBILITY.md)         |
-| Problem alignment | Every phrase of the brief mapped to a feature, its code and its tests                                                            | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |
+| Criterion         | In short                                                                                                                                         | Details                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Code quality      | Layered modules with tested import rules, strict type checking, functions of at most 30 lines and 3 parameters, SonarJS 0 issues, 0% duplication | [CODE_QUALITY.md](CODE_QUALITY.md)           |
+| Security          | Key as a mounted secret, strict CSP with Trusted Types, Zod at every boundary, injection-safe prompts, rate and spend limits                     | [SECURITY.md](SECURITY.md)                   |
+| Efficiency        | Pre-compressed in-memory assets, immutable caching, 21 KB first visit, cached air and plans, fallback instead of retries                         | [EFFICIENCY.md](EFFICIENCY.md)               |
+| Testing           | 180 tests at 100% line, branch and function coverage, axe AAA, contrast arithmetic, conventions, live Gemini eval                                | [TESTING.md](TESTING.md)                     |
+| Accessibility     | WCAG 2.2 AAA where applicable: 7:1 text contrast in both schemes, keyboard, 44 px targets, reflow at 320 px, no colour-only info                 | [ACCESSIBILITY.md](ACCESSIBILITY.md)         |
+| Problem alignment | Every phrase of the brief mapped to a feature, its code and its tests                                                                            | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md) |
 
 ## Assumptions made
 

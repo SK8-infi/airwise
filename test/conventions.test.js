@@ -11,15 +11,23 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MAX_LINES = 250;
+/** Longest test file and stylesheet, so each stays easy to read in one sitting. */
+const MAX_TEST_LINES = 200;
+const MAX_STYLESHEET_LINES = 300;
 
-/** Every JavaScript module in a folder, as [repo-relative path, source] pairs. */
-const modules = (folder) =>
+/** Every file with an extension in a folder, as [repo-relative path, source] pairs. */
+const filesIn = (folder, extension) =>
   readdirSync(join(ROOT, folder), { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
+    .filter((entry) => entry.isFile() && entry.name.endsWith(extension))
     .map((entry) => {
       const path = join(entry.parentPath, entry.name);
       return [relative(ROOT, path).split(sep).join('/'), readFileSync(path, 'utf8')];
     });
+
+/** Every JavaScript module in a folder. */
+const modules = (folder) => filesIn(folder, '.js');
+/** The number of lines in a file. */
+const lineCount = (source) => source.split('\n').length;
 
 const SERVER = modules('src');
 const BROWSER = modules('public/js');
@@ -82,7 +90,16 @@ describe('house rules', () => {
 
   it(`keeps every module under ${MAX_LINES} lines`, () => {
     for (const [path, source] of ALL) {
-      assert.ok(source.split('\n').length <= MAX_LINES, `${path} is too long`);
+      assert.ok(lineCount(source) <= MAX_LINES, `${path} is too long`);
+    }
+  });
+
+  it(`keeps tests under ${MAX_TEST_LINES} lines and stylesheets under ${MAX_STYLESHEET_LINES}`, () => {
+    for (const [path, source] of modules('test')) {
+      assert.ok(lineCount(source) <= MAX_TEST_LINES, `${path} is too long`);
+    }
+    for (const [path, source] of filesIn('public/css', '.css')) {
+      assert.ok(lineCount(source) <= MAX_STYLESHEET_LINES, `${path} is too long`);
     }
   });
 

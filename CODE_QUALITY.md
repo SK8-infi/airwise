@@ -12,7 +12,7 @@ here runs in `npm run check` and in CI.
 | SonarJS rule set (the rules behind SonarQube)                | 0 issues                                                                         |
 | jscpd duplicate detection                                    | 0% duplicated lines                                                              |
 | Test coverage                                                | 100% lines, branches and functions, enforced                                     |
-| Size                                                         | 29 modules, about 1,900 lines of code without comments; largest module 234 lines |
+| Size                                                         | 33 modules, about 2,000 lines of code without comments; largest module 210 lines |
 
 ## Layers
 
@@ -20,14 +20,14 @@ A module may import its own layer or a lower one, never sideways or upwards.
 [test/conventions.test.js](test/conventions.test.js) parses every import and fails on a
 violation.
 
-| Layer | Folder           | Job                                                                                | May import       |
-| ----- | ---------------- | ---------------------------------------------------------------------------------- | ---------------- |
-| 0     | `src/core`       | Config, safe errors, logging, cache                                                | core             |
-| 1     | `src/air`        | Live air data and exposure maths                                                   | core, air        |
-| 2     | `src/plan`       | Schemas, impact engine, prompt, planner, plan checks, input screen, rules fallback | core, air, plan  |
-| 3     | `src/http`       | Routes, security headers, validation, assets, rate limits                          | core, plan, http |
-| 4     | `src/compose.js` | Composition root: the only place adapters are chosen                               | everything       |
-| -     | `public/js`      | Browser modules; share server types through JSDoc only                             | `public/js` only |
+| Layer | Folder           | Job                                                                                                              | May import       |
+| ----- | ---------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------- |
+| 0     | `src/core`       | Config, safe errors, logging, cache                                                                              | core             |
+| 1     | `src/air`        | Live air data and exposure maths                                                                                 | core, air        |
+| 2     | `src/plan`       | Schemas, impact engine, prompt, planner, Gemini calls, plan checks, input screen, rules fallback and its wording | core, air, plan  |
+| 3     | `src/http`       | Routes, security headers, validation, assets, rate limits                                                        | core, plan, http |
+| 4     | `src/compose.js` | Composition root: the only place adapters are chosen                                                             | everything       |
+| -     | `public/js`      | Browser modules; share server types through JSDoc only                                                           | `public/js` only |
 
 ## SOLID, with the files that show it
 
@@ -44,7 +44,9 @@ violation.
 | Rule                               | Limit                                                                                                                                                 | Enforced by                                  |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | Cognitive complexity               | Biome default (15)                                                                                                                                    | [biome.json](biome.json)                     |
-| Lines per function                 | 50, blank lines excluded (source code)                                                                                                                | [biome.json](biome.json)                     |
+| Lines per function                 | 30, blank lines excluded (source code)                                                                                                                |
+| Parameters per function            | 3; anything more is a named options object                                                                                                            | [biome.json](biome.json)                     |
+| Lines per test file and stylesheet | 200 per test file, 300 per stylesheet                                                                                                                 | [conventions test](test/conventions.test.js) | [biome.json](biome.json) |
 | Lines per module                   | 250                                                                                                                                                   | [conventions test](test/conventions.test.js) |
 | Module purpose comment             | Required on every module                                                                                                                              | [conventions test](test/conventions.test.js) |
 | Doc comment on every export        | Required                                                                                                                                              | [conventions test](test/conventions.test.js) |
@@ -68,7 +70,7 @@ violation.
 
 State changes (new plan, refinement, undo, ticking items) are pure functions in
 [state.js](public/js/state.js), tested without a DOM. [app.js](public/js/app.js) only wires
-events to them; rendering is split into [render.js](public/js/render.js) (the plan),
+events to them; rendering is split into [render.js](public/js/render.js) (the plan and progress), [render-items.js](public/js/render-items.js) (checklist items),
 [render-air.js](public/js/render-air.js) (air card and forecast), [calendar.js](public/js/calendar.js)
 (reminder links) and [dom.js](public/js/dom.js) (element helpers). Data from the network or
 storage passes runtime shape checks in [shape.js](public/js/shape.js) before use.

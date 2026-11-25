@@ -1,0 +1,239 @@
+/* Page structure: elements, focus, skip link, sky header, dashboard layout and footer. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--page);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem);
+}
+
+h3 {
+  font-size: 1.3rem;
+}
+
+/* A "ch" is wider than an average letter, so 60ch keeps lines under 80 characters (1.4.8). */
+p {
+  max-inline-size: 60ch;
+  margin: 0;
+}
+
+p + p {
+  margin-block-start: 0.75em;
+}
+
+abbr[title] {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Programmatic focus targets (headings, main) are not interactive, so need no ring. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.wrap {
+  inline-size: min(100% - 2rem, 78rem);
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -10rem;
+  z-index: 1;
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-radius: 0.75rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Sky header */
+.sky {
+  padding-block-end: clamp(2rem, 5vw, 3.5rem);
+  background: linear-gradient(to bottom, var(--sky-top), var(--page));
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.brand-mark {
+  border-radius: 0.6rem;
+}
+
+.pill {
+  padding: 0.3rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.hero {
+  padding-block-start: clamp(1rem, 4vw, 2.5rem);
+}
+
+.hero h1 {
+  max-inline-size: 20ch;
+  font-size: clamp(2.2rem, 1.5rem + 3vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.lede {
+  margin-block-start: 1rem;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
+/* Dashboard: household panel beside the results board. */
+.dashboard {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 1rem 4rem;
+}
+
+.dashboard > *,
+.board > *,
+.pair > *,
+#results > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  .dashboard {
+    grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.board,
+#results:not([hidden]) {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  #results:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .plan-head,
+  #routine,
+  #refine {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The empty state gives way to the plan once one exists. */
+.board:has(#results:not([hidden])) #empty-state {
+  display: none;
+}
+
+.card {
+  padding: clamp(1.15rem, 1rem + 1vw, 1.75rem);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card > h2,
+.card > h3 {
+  margin-block-end: 0.75rem;
+}
+
+/* Footer */
+.site-footer {
+  padding-block: 2.5rem;
+  color: var(--muted);
+  border-block-start: 1px solid var(--line);
+}
+
+.site-footer .wrap {
+  display: grid;
+  gap: 1rem;
+}
+
+.glossary h2 {
+  margin-block-end: 0.75rem;
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.glossary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem 2rem;
+  margin: 0;
+}
+
+.glossary dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.glossary dd {
+  margin: 0.15rem 0 0;
+}

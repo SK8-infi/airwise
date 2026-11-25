@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { describeImpact } from '../public/js/render.js';
+import { describeImpact } from '../public/js/render-items.js';
 
 const co2 = { kind: 'co2', formula: '', sources: [] };
 

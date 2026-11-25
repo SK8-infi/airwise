@@ -1,0 +1,276 @@
+/* The household form: fields, options, buttons, live regions and the loading spinner. */
+
+/* Household form */
+#plan-form,
+#refine-form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+fieldset {
+  min-inline-size: 0; /* Browsers default fieldsets to min-content, which blocks reflow. */
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.options.inline {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--control);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+
+.option:has(:checked) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.option:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.option input:focus-visible {
+  outline: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1rem;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  margin: 0;
+  background: var(--card);
+  border: 2px solid var(--control);
+  cursor: pointer;
+}
+
+input[type="radio"] {
+  border-radius: 50%;
+}
+
+input[type="checkbox"] {
+  border-radius: 0.35rem;
+}
+
+input[type="radio"]::before,
+input[type="checkbox"]::before {
+  content: "";
+  scale: 0;
+  background: var(--primary-ink);
+}
+
+input[type="radio"]::before {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 50%;
+}
+
+input[type="checkbox"]::before {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+input:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+input:checked::before {
+  scale: 1;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+label {
+  font-weight: 700;
+}
+
+.label-note {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+input:not([type="radio"], [type="checkbox"]),
+select,
+textarea {
+  inline-size: 100%;
+  min-block-size: 2.9rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--control);
+  border-radius: 0.65rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+[aria-invalid="true"] {
+  border: 2px solid var(--danger);
+}
+
+.hint {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.field-error {
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+/* Buttons */
+button {
+  min-block-size: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--control);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+
+button.primary {
+  min-block-size: 3.1rem;
+  font-weight: 700;
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+button:hover {
+  border-color: var(--ink);
+}
+
+button.primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+button[aria-disabled="true"] {
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .option,
+  .toc a {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+}
+
+/* Live regions stay rendered (even when empty) so screen readers announce updates. */
+.status,
+.alert {
+  margin: 0;
+  font-weight: 600;
+}
+
+.alert:not(:empty) {
+  padding: 0.8rem 1rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-inline-start: 4px solid var(--danger);
+  border-radius: 0.6rem;
+}
+
+form[aria-busy="true"] .status::before {
+  content: "";
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: 0.5rem;
+  vertical-align: -0.15em;
+  border: 3px solid currentcolor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+
+/* The spinner turns six times (under five seconds), then stops (WCAG 2.2.2). */
+@media (prefers-reduced-motion: no-preference) {
+  form[aria-busy="true"] .status::before {
+    animation: spin 0.8s linear 6;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Empty state */
+.empty {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--control);
+  box-shadow: none;
+}
+
+.previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previews li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.previews strong {
+  color: var(--ink);
+}

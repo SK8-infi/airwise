@@ -166,7 +166,7 @@ function onToggle(ui, event) {
   const box = /** @type {HTMLInputElement} */ (event.target);
   const list = PROGRESS_LISTS[box.name];
   if (!list || !ui.state.current) return;
-  const current = setProgress(ui.state.current, list, box.value, box.checked);
+  const current = setProgress(ui.state.current, { list, value: box.value, checked: box.checked });
   ui.state = { ...ui.state, current };
   writeSaved(current);
   renderProgress(ui.results, current);

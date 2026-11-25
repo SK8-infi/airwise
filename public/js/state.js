@@ -65,12 +65,11 @@ export const undo = (state) => ({ current: state.previous, previous: null });
 /**
  * Marks a routine step done, a fix applied or a swap adopted, or clears the mark.
  * @param {SavedPlan} saved
- * @param {ProgressList} list
- * @param {string} value the step, fix or swap key
- * @param {boolean} checked
+ * @param {{ list: ProgressList, value: string, checked: boolean }} mark which list, the step,
+ *   fix or swap key, and whether it is now ticked
  * @returns {SavedPlan}
  */
-export function setProgress(saved, list, value, checked) {
+export function setProgress(saved, { list, value, checked }) {
   const others = saved[list].filter((item) => item !== value);
   return { ...saved, [list]: checked ? [...others, value] : others };
 }

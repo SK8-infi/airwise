@@ -1,0 +1,229 @@
+/* The plan header, the air card with its AQI scale, and the 24-hour forecast. */
+
+/* Plan header */
+.plan-head {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.eyebrow {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#plan-summary {
+  font-size: 1.1rem;
+}
+
+.notice {
+  padding: 0.6rem 0.9rem;
+  background: var(--primary-soft);
+  border-inline-start: 4px solid var(--primary);
+  border-radius: 0.5rem;
+}
+
+.toc,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0.35rem 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+}
+
+.toc a:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* Air bands: a tint and an edge colour per US AQI category, always with a text label. */
+[data-band="good"] {
+  --band-bg: var(--good-bg);
+  --band-edge: var(--good-edge);
+}
+
+[data-band="moderate"] {
+  --band-bg: var(--moderate-bg);
+  --band-edge: var(--moderate-edge);
+}
+
+[data-band="sensitive"] {
+  --band-bg: var(--sensitive-bg);
+  --band-edge: var(--sensitive-edge);
+}
+
+[data-band="unhealthy"] {
+  --band-bg: var(--unhealthy-bg);
+  --band-edge: var(--unhealthy-edge);
+}
+
+[data-band="very_unhealthy"] {
+  --band-bg: var(--very-bg);
+  --band-edge: var(--very-edge);
+}
+
+[data-band="hazardous"] {
+  --band-bg: var(--hazardous-bg);
+  --band-edge: var(--hazardous-edge);
+}
+
+#air-now {
+  border-block-start: 6px solid var(--band-edge, var(--line));
+}
+
+.reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.aqi {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.aqi-value {
+  font-size: clamp(3rem, 2.4rem + 2.5vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.aqi-unit {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.band {
+  padding: 0.2rem 0.8rem;
+  font-weight: 700;
+  background: var(--band-bg, var(--page));
+  border: 2px solid var(--band-edge, var(--control));
+  border-radius: 999px;
+}
+
+/* AQI scale drawn to the real thresholds: 50, 100, 150 and 200 over 0-400, then 300. */
+.scale {
+  position: relative;
+  block-size: 0.75rem;
+  margin-block: 1rem 1.25rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--good-edge) 0 12.5%,
+    var(--moderate-edge) 12.5% 25%,
+    var(--sensitive-edge) 25% 37.5%,
+    var(--unhealthy-edge) 37.5% 50%,
+    var(--very-edge) 50% 75%,
+    var(--hazardous-edge) 75% 100%
+  );
+}
+
+.marker {
+  position: absolute;
+  inset-block: -0.4rem;
+  inset-inline-start: var(--pos, 0%);
+  inline-size: 0.5rem;
+  translate: -50%;
+  background: var(--ink);
+  border: 2px solid var(--card);
+  border-radius: 999px;
+}
+
+.mask {
+  margin-block-start: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  background: var(--band-bg, var(--page));
+  border-inline-start: 4px solid var(--band-edge, var(--control));
+  border-radius: 0.6rem;
+}
+
+#air-time {
+  margin-block-start: 0.75rem;
+}
+
+/* 24-hour forecast bars */
+.bars {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  block-size: 9rem;
+  margin-block: 1rem;
+}
+
+.bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  block-size: 100%;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.bar::before {
+  content: "";
+  inline-size: 100%;
+  block-size: var(--level, 4%);
+  margin-block-end: 0.2rem;
+  background: var(--band-edge);
+  border-radius: 3px 3px 0 0;
+}
+
+.bar:not(:nth-child(6n + 1)) {
+  color: transparent;
+}
+
+details summary {
+  min-block-size: 2.75rem;
+  padding-block: 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-block-end: 0.5rem;
+  text-align: start;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+th,
+td {
+  padding: 0.45rem 0.6rem;
+  text-align: start;
+  border-block-end: 1px solid var(--line);
+}
+
+.num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

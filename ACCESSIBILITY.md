@@ -7,8 +7,8 @@ or sign-in, so the criteria for those do not apply.
 
 - **axe-core** with every WCAG 2.0–2.2 A, AA and AAA rule plus best practices runs on the real
   `index.html` before a plan exists, after a Gemini plan renders, and on a rule-written
-  community plan ([ui-form](test/ui-form.test.js), [ui-plan](test/ui-plan.test.js), [ui-notices](test/ui-notices.test.js)): 0 violations.
-- **Contrast arithmetic:** jsdom cannot render, so [contrast.test.js](test/contrast.test.js)
+  community plan ([ui-form](test/ui-form.test.ts), [ui-plan](test/ui-plan.test.ts), [ui-notices](test/ui-notices.test.ts)): 0 violations.
+- **Contrast arithmetic:** jsdom cannot render, so [contrast.test.ts](test/contrast.test.ts)
   reads the colour tokens from [tokens.css](public/css/tokens.css) and computes WCAG contrast for
   every pair the interface uses, in light and dark schemes.
 - **Real browser:** axe AAA in a Chromium browser in light and dark schemes, from 320 px to

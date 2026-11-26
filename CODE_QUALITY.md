@@ -5,19 +5,19 @@ here runs in `npm run check` and in CI.
 
 ## Measured
 
-| Check                                                        | Result                                                                                      |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Biome lint and format (recommended rules, plus limits below) | 0 findings                                                                                  |
-| TypeScript strict type check of the server and browser code  | 0 errors                                                                                    |
-| SonarJS rule set (the rules behind SonarQube)                | 0 issues                                                                                    |
-| jscpd duplicate detection                                    | 0% duplicated lines                                                                         |
-| Test coverage                                                | 100% lines, branches and functions, enforced                                                |
-| Size                                                         | 34 TypeScript modules, about 2,300 lines of code without comments; largest module 211 lines |
+| Check                                                             | Result                                                                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Biome lint and format (recommended rules, plus limits below)      | 0 findings                                                                                  |
+| TypeScript strict type check of the server, browser and test code | 0 errors                                                                                    |
+| SonarJS rule set (the rules behind SonarQube)                     | 0 issues                                                                                    |
+| jscpd duplicate detection                                         | 0% duplicated lines                                                                         |
+| Test coverage                                                     | 100% lines, branches and functions, enforced                                                |
+| Size                                                              | 34 TypeScript modules, about 2,300 lines of code without comments; largest module 211 lines |
 
 ## Layers
 
 A module may import its own layer or a lower one, never sideways or upwards.
-[test/conventions.test.js](test/conventions.test.js) parses every import and fails on a
+[test/conventions.test.ts](test/conventions.test.ts) parses every import and fails on a
 violation.
 
 | Layer | Folder           | Job                                                                                                              | May import                    |
@@ -46,13 +46,13 @@ violation.
 | Cognitive complexity               | Biome default (15)                                                                                                                                                                                                                                                           | [biome.json](biome.json)                     |
 | Lines per function                 | 30, blank lines excluded (source code)                                                                                                                                                                                                                                       |
 | Parameters per function            | 3; anything more is a named options object                                                                                                                                                                                                                                   | [biome.json](biome.json)                     |
-| Lines per test file and stylesheet | 200 per test file, 300 per stylesheet                                                                                                                                                                                                                                        | [conventions test](test/conventions.test.js) | [biome.json](biome.json) |
-| Lines per module                   | 250                                                                                                                                                                                                                                                                          | [conventions test](test/conventions.test.js) |
-| Module purpose comment             | Required on every module                                                                                                                                                                                                                                                     | [conventions test](test/conventions.test.js) |
-| Doc comment on every export        | Required                                                                                                                                                                                                                                                                     | [conventions test](test/conventions.test.js) |
-| `innerHTML` and other HTML parsing | Forbidden in the browser                                                                                                                                                                                                                                                     | [conventions test](test/conventions.test.js) |
-| `console`                          | Only in [log.ts](src/core/log.ts)                                                                                                                                                                                                                                            | [conventions test](test/conventions.test.js) |
-| Hidden or bidirectional characters | Forbidden in every source file                                                                                                                                                                                                                                               | [source test](test/source.test.js)           |
+| Lines per test file and stylesheet | 200 per test file, 300 per stylesheet                                                                                                                                                                                                                                        | [conventions test](test/conventions.test.ts) | [biome.json](biome.json) |
+| Lines per module                   | 250                                                                                                                                                                                                                                                                          | [conventions test](test/conventions.test.ts) |
+| Module purpose comment             | Required on every module                                                                                                                                                                                                                                                     | [conventions test](test/conventions.test.ts) |
+| Doc comment on every export        | Required                                                                                                                                                                                                                                                                     | [conventions test](test/conventions.test.ts) |
+| `innerHTML` and other HTML parsing | Forbidden in the browser                                                                                                                                                                                                                                                     | [conventions test](test/conventions.test.ts) |
+| `console`                          | Only in [log.ts](src/core/log.ts)                                                                                                                                                                                                                                            | [conventions test](test/conventions.test.ts) |
+| Hidden or bidirectional characters | Forbidden in every source file                                                                                                                                                                                                                                               | [source test](test/source.test.ts)           |
 | TypeScript                         | `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`, `verbatimModuleSyntax`, `erasableSyntaxOnly` (the code runs on Node's type stripping, with no transpiler-only syntax) | [tsconfig.json](tsconfig.json)               |
 
 ## One source of truth
